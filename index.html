@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MK Anime World : une communauté pour les passionnés d'anime et de manga.">
+  <title>MK Anime World — La communauté des Otakus</title>
+  <style>
+    :root {
+      --navy: #101a35;
+      --panel: #182544;
+      --panel2: #202f52;
+      --red: #e53945;
+      --blue: #287bff;
+      --white: #f7f9ff;
+      --muted: #b9c4dc;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--navy); color: var(--white);
+      font-family: Arial, Helvetica, sans-serif; line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1100px, 92%); margin: auto; }
+    header {
+      position: sticky; top: 0; z-index: 5;
+      background: rgba(16,26,53,.96); border-bottom: 1px solid #2b3b60;
+      backdrop-filter: blur(10px);
+    }
+    .nav { min-height: 72px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { font-weight:900; font-size:1.15rem; letter-spacing:.4px; }
+    .brand span { color: var(--red); }
+    nav { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+    nav a { color:var(--muted); font-size:.95rem; }
+    nav a:hover { color:white; }
+    .btn {
+      display:inline-block; border:0; border-radius:12px; padding:12px 18px;
+      color:white; font-weight:700; cursor:pointer; background:var(--red);
+    }
+    .btn.blue { background:var(--blue); }
+    .hero { padding:76px 0 58px; text-align:center; }
+    .eyebrow { color:#86b2ff; font-weight:700; letter-spacing:2px; text-transform:uppercase; font-size:.78rem; }
+    h1 { font-size:clamp(2.3rem, 7vw, 4.6rem); line-height:1.08; margin:14px 0; }
+    h1 span { color:var(--red); }
+    .hero p { max-width:680px; margin:0 auto 26px; color:var(--muted); font-size:1.1rem; }
+    .hero-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+    .tagline { margin-top:25px; color:#91a5cb; font-size:.9rem; }
+    section { padding:48px 0; }
+    .section-title { text-align:center; margin:0 0 10px; font-size:2rem; }
+    .section-intro { text-align:center; color:var(--muted); max-width:650px; margin:0 auto 28px; }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+    .card {
+      background:var(--panel); border:1px solid #2b3b60; border-radius:18px;
+      padding:22px; min-height:170px;
+    }
+    .icon { font-size:2rem; }
+    .card h3 { margin:8px 0 5px; }
+    .card p { margin:0; color:var(--muted); font-size:.94rem; }
+    .groups { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .group { background:var(--panel2); border-radius:16px; padding:20px; border:1px solid #34466e; }
+    .group small { color:#9bbcff; }
+    .join {
+      background:linear-gradient(135deg,#19294c,#202f52);
+      border:1px solid #34466e; border-radius:22px; padding:30px; text-align:center;
+    }
+    .join p { color:var(--muted); max-width:650px; margin:8px auto 20px; }
+    .notice {
+      background:#2a2437; border:1px solid #72506b; color:#f5d9e7;
+      border-radius:12px; padding:13px 15px; font-size:.9rem; text-align:left;
+      margin-top:18px;
+    }
+    footer { border-top:1px solid #2b3b60; padding:24px 0; color:var(--muted); text-align:center; font-size:.9rem; }
+    @media (max-width:760px) {
+      .grid { grid-template-columns:repeat(2,1fr); }
+      .groups { grid-template-columns:1fr; }
+      .nav { padding:14px 0; align-items:flex-start; flex-direction:column; }
+      nav { gap:13px; }
+      .hero { padding:58px 0 42px; }
+    }
+    @media (max-width:420px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">MK <span>ANIME</span> WORLD</a>
+      <nav aria-label="Navigation principale">
+        <a href="#univers">La communauté</a>
+        <a href="#groupes">Groupes</a>
+        <a href="#rejoindre">Nous rejoindre</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="eyebrow">Le rendez-vous des passionnés</div>
+      <h1>Entre dans ton <span>univers anime</span>.</h1>
+      <p>Découvre des passionnés, échange tes recommandations et partage ta passion pour les animes et les mangas dans une même communauté.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#rejoindre">Découvrir le projet</a>
+        <a class="btn blue" href="#univers">Explorer la communauté</a>
+      </div>
+      <div class="tagline">Discussions · Groupes · Profils · Partage</div>
+    </section>
+
+    <section id="univers" class="container">
+      <h2 class="section-title">Un espace pour chaque Otaku</h2>
+      <p class="section-intro">Notre objectif : réunir les fans d'anime et de manga dans un espace convivial, respectueux et facile à utiliser.</p>
+      <div class="grid">
+        <article class="card"><div class="icon">👤</div><h3>Ton profil</h3><p>Chaque membre pourra créer son pseudo, son avatar et présenter ses animes préférés.</p></article>
+        <article class="card"><div class="icon">💬</div><h3>Discussions</h3><p>Échanger des avis, parler des épisodes et partager ses découvertes.</p></article>
+        <article class="card"><div class="icon">👥</div><h3>Groupes</h3><p>Rejoindre des espaces consacrés à ses univers et genres favoris.</p></article>
+        <article class="card"><div class="icon">📷</div><h3>Publications</h3><p>Partager des créations et des médias autorisés, dans le respect des autres.</p></article>
+      </div>
+    </section>
+
+    <section id="groupes" class="container">
+      <h2 class="section-title">Quelques univers à explorer</h2>
+      <p class="section-intro">Les groupes seront créés et animés par la communauté, avec des règles claires.</p>
+      <div class="groups">
+        <article class="group"><small>GROUPE À VENIR</small><h3>⚔️ Action & Shōnen</h3><p>Combats, héros et grandes aventures.</p></article>
+        <article class="group"><small>GROUPE À VENIR</small><h3>🌌 Isekai & Fantasy</h3><p>Autres mondes, magie et réincarnation.</p></article>
+        <article class="group"><small>GROUPE À VENIR</small><h3>🖤 Anime mystère</h3><p>Enquêtes, suspense et univers sombres.</p></article>
+      </div>
+    </section>
+
+    <section id="rejoindre" class="container">
+      <div class="join">
+        <div class="eyebrow">Le projet commence ici</div>
+        <h2 class="section-title">Bientôt, ta place dans MK Anime World</h2>
+        <p>La création de comptes, les profils personnels, les groupes et les messages privés seront ajoutés dans les prochaines étapes.</p>
+        <a class="btn blue" href="#univers">Voir les fonctionnalités prévues</a>
+        <div class="notice"><strong>Version de présentation :</strong> cette première page présente le projet. Les comptes et les discussions ne sont pas encore activés. N'entre aucun mot de passe ni aucune information personnelle ici.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="year"></span> MK Anime World · Une communauté construite avec passion.</div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

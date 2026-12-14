@@ -142,6 +142,20 @@
   </footer>
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
-  </script>
+ 
+const SUPABASE_URL = "https://zlqigoxochwajkauarmi.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_oUJ0G7sWAxJyM7DDV1Olsg_7KVTKeq4";
+
+import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
+  .then(({ createClient }) => {
+    window.supabaseClient = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+    console.log("MK ANIME WORLD connecté à Supabase !");
+  })
+  .catch(error => console.error("Erreur Supabase :", error));
+ </script>
 </body>
 </html>

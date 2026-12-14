@@ -244,9 +244,13 @@
             const password = document.getElementById("login-password").value;
 
             try {
-              const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-              if (error) throw error;
-              showAuthMessage("Connexion réussie ! Bienvenue sur MK Anime World.");
+              const { error } = await supabaseClient.auth.signInWithPassword({ email, const { data: { user } } = await supabaseClient.auth.getUser();
+
+document.getElementById("rejoindre").style.display = "none";
+document.getElementById("member-home").style.display = "block";
+
+document.getElementById("member-name").textContent =
+  "Bienvenue " + (user.user_metadata?.display_name || user.email);
             } catch (error) {
               showAuthMessage("Connexion impossible : " + error.message);
             }

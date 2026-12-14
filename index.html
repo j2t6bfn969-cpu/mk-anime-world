@@ -157,20 +157,78 @@
   </footer>
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
- 
-const SUPABASE_URL = "https://zlqigoxochwajkauarmi.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_oUJ0G7sWAxJyM7DDV1Olsg_7KVTKeq4";
+    const SUPABASE_URL = "https://zlqigoxochwajkauarmi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_oUJ0G7sWAxJyM7DDV1Olsg_7KVTKeq4";
 
-import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
-  .then(({ createClient }) => {
-    window.supabaseClient = createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
-    console.log("MK ANIME WORLD connecté à Supabase !");
-  })
-  .catch(error => console.error("Erreur Supabase :", error));
- </script>
+    const authMessage = document.getElementById("auth-message");
+    function showAuthMessage(text) {
+      if (authMessage) authMessage.textContent = text;
+    }
+
+    import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
+      .then(({ createClient }) => {
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+        window.supabaseClient = supabaseClient;
+
+        const signupForm = document.getElementById("signup-form");
+        const loginForm = document.getElementById("login-form");
+
+        if (signupForm) {
+          signupForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            showAuthMessage("Création du compte en cours...");
+
+            const displayName = document.getElementById("signup-name").value.trim();
+            const username = document.getElementById("signup-username").value.trim();
+            const email = document.getElementById("signup-email").value.trim();
+            const password = document.getElementById("signup-password").value;
+
+            try {
+              const { data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                  data: { display_name: displayName, username: username }
+                }
+              });
+              if (error) throw error;
+
+              if (data.session) {
+                showAuthMessage("Compte créé ! Bienvenue sur MK Anime World.");
+              } else {
+                showAuthMessage("Compte créé. Vérifie tes e-mails pour confirmer ton adresse avant de te connecter.");
+              }
+            } catch (error) {
+              showAuthMessage("Inscription impossible : " + error.message);
+            }
+          });
+        }
+
+        if (loginForm) {
+          loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            showAuthMessage("Connexion en cours...");
+
+            const email = document.getElementById("login-email").value.trim();
+            const password = document.getElementById("login-password").value;
+
+            try {
+              const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+              if (error) throw error;
+              showAuthMessage("Connexion réussie ! Bienvenue sur MK Anime World.");
+            } catch (error) {
+              showAuthMessage("Connexion impossible : " + error.message);
+            }
+          });
+        }
+
+        console.log("MK ANIME WORLD connecté à Supabase !");
+      })
+      .catch((error) => {
+        console.error("Erreur Supabase :", error);
+        showAuthMessage("Impossible de charger le service de connexion. Vérifie ta connexion Internet puis recharge la page.");
+      });
+  </script>
 </body>
 </html>

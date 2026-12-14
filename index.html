@@ -126,15 +126,30 @@
       </div>
     </section>
 
-    <section id="rejoindre" class="container">
-      <div class="join">
-        <div class="eyebrow">Le projet commence ici</div>
-        <h2 class="section-title">Bientôt, ta place dans MK Anime World</h2>
-        <p>La création de comptes, les profils personnels, les groupes et les messages privés seront ajoutés dans les prochaines étapes.</p>
-        <a class="btn blue" href="#univers">Voir les fonctionnalités prévues</a>
-        <div class="notice"><strong>Version de présentation :</strong> cette première page présente le projet. Les comptes et les discussions ne sont pas encore activés. N'entre aucun mot de passe ni aucune information personnelle ici.</div>
-      </div>
-    </section>
+   <section id="rejoindre" class="container">
+  <div class="join">
+    <h2 class="section-title">Rejoins MK Anime World</h2>
+    <p>Crée ton compte ou connecte-toi pour rejoindre la communauté.</p>
+
+    <h3>Créer un compte</h3>
+    <form id="signup-form">
+      <input id="signup-name" type="text" placeholder="Nom affiché" required>
+      <input id="signup-username" type="text" placeholder="Ton pseudo" required>
+      <input id="signup-email" type="email" placeholder="Adresse e-mail" required>
+      <input id="signup-password" type="password" placeholder="Mot de passe" required>
+      <button class="btn" type="submit">Créer mon compte</button>
+    </form>
+
+    <h3>Déjà membre ? Connexion</h3>
+    <form id="login-form">
+      <input id="login-email" type="email" placeholder="Adresse e-mail" required>
+      <input id="login-password" type="password" placeholder="Mot de passe" required>
+      <button class="btn blue" type="submit">Me connecter</button>
+    </form>
+
+    <p id="auth-message"></p>
+  </div>
+</section>
   </main>
 
   <footer>

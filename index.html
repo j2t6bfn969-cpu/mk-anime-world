@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -50,7 +51,6 @@ nav button{flex:1;min-width:105px}
 footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 label{display:block;font-size:14px;font-weight:700;margin-top:8px}
 .profile-avatar{width:120px;height:120px;object-fit:cover;border-radius:50%;border:3px solid #e6eaf1;margin:10px 0}
-
 .account-identity{display:flex;align-items:center;gap:10px;font-weight:700;max-width:55%;overflow-wrap:anywhere}
 .account-identity img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid white;background:#e9eefb}
 .account-identity span{max-width:180px;overflow-wrap:anywhere}
@@ -58,7 +58,7 @@ label{display:block;font-size:14px;font-weight:700;margin-top:8px}
 .member-card img,.author-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#e9eefb}
 .member-card .member-info{flex:1;min-width:0}
 .member-card strong{display:block;margin-bottom:5px}
-.author-line{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.author-line{display:flex;align-items:center;gap:9px;margin-bottom:10px;cursor:pointer}
 .author-line img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#e9eefb;flex-shrink:0}
 .author-line .author-name{font-weight:700;font-size:14px}
 .author-line .author-date{font-size:11px;color:var(--muted);margin-top:3px}
@@ -66,9 +66,19 @@ label{display:block;font-size:14px;font-weight:700;margin-top:8px}
 .profile-details img{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#e9eefb}
 .profile-modal{position:fixed;inset:0;background:#071126b8;z-index:20;display:flex;align-items:center;justify-content:center;padding:15px}
 .profile-modal-card{background:white;border-radius:18px;padding:20px;width:100%;max-width:450px;max-height:85vh;overflow:auto}
-.comment-author{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.comment-author{display:flex;align-items:center;gap:8px;margin-bottom:5px;cursor:pointer}
 .comment-author img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#e9eefb}
 .comment-author strong{font-size:13px}
+
+/* REACTIONS */
+.reaction-section{margin:10px 0}
+.reaction-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.reaction-btn{background:#f0f2f7;color:#172033;border:1px solid #e1e5ee;padding:7px 10px;border-radius:20px;font-size:15px;margin:0}
+.reaction-btn.active{background:#dce7ff;border:2px solid #2457c5}
+.reaction-count{font-size:12px;margin-left:3px}
+.reaction-title{font-size:12px;color:var(--muted);margin-bottom:5px}
+.comment-box{margin-top:10px}
+.comment-box input{margin-bottom:5px}
 @media(min-width:700px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
 </style>
 </head>
@@ -296,6 +306,86 @@ async function openMemberProfile(userId){
 window.openMemberProfile=openMemberProfile;
 window.closeMemberProfile=()=> $("profileModal").classList.add("hidden");
 
+/* MOTEUR DES REACTIONS */
+const REACTION_EMOJIS=["❤️","😂","😅","👋","🤝","👊","🔥","👏","😮","👍"];
+
+async function loadReactions(type,targetId,containerId){
+ const container=$(containerId);
+ if(!container)return;
+
+ const {data,error}=await db.from("reactions")
+  .select("user_id,emoji")
+  .eq("target_type",type)
+  .eq("target_id",targetId);
+
+ if(error){
+  console.error("Erreur réactions :",error);
+  container.innerHTML="<span class='muted'>Réactions indisponibles.</span>";
+  return;
+ }
+
+ const reactions=data||[];
+
+ container.innerHTML=`
+  <div class="reaction-section">
+   <div class="reaction-title">Réagir</div>
+   <div class="reaction-bar">
+    ${REACTION_EMOJIS.map(emoji=>{
+     const count=reactions.filter(r=>r.emoji===emoji).length;
+     const mine=reactions.some(r=>r.user_id===currentUser.id&&r.emoji===emoji);
+     return `
+      <button type="button"
+       class="reaction-btn ${mine?"active":""}"
+       onclick="setReaction('${type}',${Number(targetId)},'${emoji}','${containerId}')">
+       ${emoji}<span class="reaction-count">${count||""}</span>
+      </button>`;
+    }).join("")}
+   </div>
+  </div>`;
+}
+
+window.setReaction=async(type,targetId,emoji,containerId)=>{
+ if(!currentUser)return status("Connecte-toi pour réagir.",true);
+
+ const {data:existing,error:readError}=await db.from("reactions")
+  .select("id,emoji")
+  .eq("user_id",currentUser.id)
+  .eq("target_type",type)
+  .eq("target_id",targetId)
+  .maybeSingle();
+
+ if(readError)return status("Lecture de la réaction impossible : "+readError.message,true);
+
+ if(existing){
+  const {error:deleteError}=await db.from("reactions")
+   .delete()
+   .eq("id",existing.id)
+   .eq("user_id",currentUser.id);
+
+  if(deleteError)return status("Impossible de retirer la réaction : "+deleteError.message,true);
+
+  if(existing.emoji!==emoji){
+   const {error:insertError}=await db.from("reactions").insert({
+    user_id:currentUser.id,
+    target_type:type,
+    target_id:targetId,
+    emoji:emoji
+   });
+   if(insertError)return status("Réaction non enregistrée : "+insertError.message,true);
+  }
+ }else{
+  const {error:insertError}=await db.from("reactions").insert({
+   user_id:currentUser.id,
+   target_type:type,
+   target_id:targetId,
+   emoji:emoji
+  });
+  if(insertError)return status("Réaction non enregistrée : "+insertError.message,true);
+ }
+
+ await loadReactions(type,targetId,containerId);
+};
+
 /* NAVIGATION */
 function showTab(name){
  document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
@@ -414,7 +504,7 @@ $("saveProfileBtn").onclick=async()=>{
  }catch(error){status("Enregistrement impossible : "+error.message,true);}
 };
 
-/* FIL D'ACTUALITÉ */
+/* FIL D'ACTUALITE */
 async function loadFeed(){
  const {data,error}=await db.from("posts").select("id,user_id,content,image_url,video_url,created_at")
   .order("created_at",{ascending:false}).limit(50);
@@ -431,15 +521,22 @@ async function loadFeed(){
    <div>${esc(p.content||"")}</div>
    ${p.image_url?`<img src="${esc(p.image_url)}" alt="Image publiée" loading="lazy">`:""}
    ${p.video_url?`<video controls playsinline src="${esc(p.video_url)}"></video>`:""}
+   <div id="reactions-post-${Number(p.id)}"></div>
    <div>
     <button class="secondary" onclick="loadComments(${Number(p.id)})">Commentaires</button>
     ${p.user_id===currentUser.id?`<button class="danger" onclick="deletePost(${Number(p.id)})">Supprimer</button>`:""}
    </div>
    <div id="comments-${Number(p.id)}"></div>
-   <div class="row"><input id="comment-input-${Number(p.id)}" placeholder="Écrire un commentaire">
-    <button onclick="addComment(${Number(p.id)})">Envoyer</button></div>
+   <div class="row comment-box">
+    <input id="comment-input-${Number(p.id)}" placeholder="Écrire un commentaire">
+    <button onclick="addComment(${Number(p.id)})">Envoyer</button>
+   </div>
   </article>`;
  }).join("")||"<p class='muted'>Aucune publication pour le moment. Lance la conversation !</p>";
+
+ (data||[]).forEach(p=>{
+  loadReactions("post",p.id,"reactions-post-"+p.id);
+ });
 }
 $("publishBtn").onclick=async()=>{
  try{
@@ -470,15 +567,22 @@ window.loadComments=async postId=>{
   return `<div class="item">
    <div class="comment-author" ${profileButton(c.user_id)}>
     <img src="${esc(avatar(p.avatar_url))}" alt=""><strong>${esc(memberName(p))}</strong>
-   </div><div>${esc(c.content)}</div></div>`;
+   </div>
+   <div>${esc(c.content)}</div>
+   <div id="reactions-comment-${Number(c.id)}"></div>
+  </div>`;
  }).join("")||"<p class='muted'>Pas encore de commentaire.</p>";
+
+ (data||[]).forEach(c=>{
+  loadReactions("comment",c.id,"reactions-comment-"+c.id);
+ });
 };
 window.addComment=async postId=>{
  const input=$("comment-input-"+postId),content=input.value.trim();
  if(!content)return;
  const {error}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content});
  if(error)return status("Commentaire non envoyé : "+error.message,true);
- input.value="";loadComments(postId);
+ input.value="";await loadComments(postId);
 };
 
 /* MEMBRES ET PROFILS VISIBLES */
@@ -601,13 +705,20 @@ async function loadGroupPosts(){
    <div>${esc(p.content||"")}</div>
    ${p.image_url?`<img src="${esc(p.image_url)}" alt="Image du groupe" loading="lazy">`:""}
    ${p.video_url?`<video controls playsinline src="${esc(p.video_url)}"></video>`:""}
+   <div id="reactions-group-post-${Number(p.id)}"></div>
    <button class="secondary" onclick="loadGroupPostComments(${Number(p.id)})">Voir les commentaires</button>
    ${p.user_id===currentUser.id?`<button class="danger" onclick="deleteGroupPost(${Number(p.id)})">Supprimer</button>`:""}
    <div id="group-comments-${Number(p.id)}"></div>
-   <div class="row"><input id="group-comment-input-${Number(p.id)}" placeholder="Écrire un commentaire">
-   <button onclick="addGroupPostComment(${Number(p.id)})">Envoyer</button></div>
+   <div class="row comment-box">
+    <input id="group-comment-input-${Number(p.id)}" placeholder="Écrire un commentaire">
+    <button onclick="addGroupPostComment(${Number(p.id)})">Envoyer</button>
+   </div>
   </article>`;
  }).join("")||"<p class='muted'>Aucune publication dans ce groupe pour le moment.</p>";
+
+ (data||[]).forEach(p=>{
+  loadReactions("group_post",p.id,"reactions-group-post-"+p.id);
+ });
 }
 $("publishGroupPostBtn").onclick=async()=>{
  try{
@@ -632,9 +743,18 @@ window.loadGroupPostComments=async postId=>{
  const profiles=await getProfiles((data||[]).map(c=>c.user_id));
  $("group-comments-"+postId).innerHTML=(data||[]).map(c=>{
   const p=profiles[c.user_id]||{};
-  return `<div class="item"><div class="comment-author" ${profileButton(c.user_id)}>
-   <img src="${esc(avatar(p.avatar_url))}" alt=""><strong>${esc(memberName(p))}</strong></div><div>${esc(c.content)}</div></div>`;
+  return `<div class="item">
+   <div class="comment-author" ${profileButton(c.user_id)}>
+    <img src="${esc(avatar(p.avatar_url))}" alt=""><strong>${esc(memberName(p))}</strong>
+   </div>
+   <div>${esc(c.content)}</div>
+   <div id="reactions-group-comment-${Number(c.id)}"></div>
+  </div>`;
  }).join("")||"<p class='muted'>Pas encore de commentaire.</p>";
+
+ (data||[]).forEach(c=>{
+  loadReactions("group_comment",c.id,"reactions-group-comment-"+c.id);
+ });
 };
 window.addGroupPostComment=async postId=>{
  const input=$("group-comment-input-"+postId),content=input.value.trim();
@@ -650,7 +770,7 @@ window.deleteGroupPost=async postId=>{
  status("Publication supprimée.");loadGroupPosts();
 };
 
-/* MISE À JOUR EN DIRECT */
+/* MISE A JOUR EN DIRECT */
 function startGroupRealtime(groupId){
  if(groupRealtimeChannel){db.removeChannel(groupRealtimeChannel);groupRealtimeChannel=null;}
  groupRealtimeChannel=db.channel("mk-group-"+groupId)
@@ -663,7 +783,7 @@ function closeGroupRealtime(){
  activeGroup=null;
 }
 
-/* MESSAGES PRIVÉS */
+/* MESSAGES PRIVES */
 async function loadMessages(){
  const {data,error}=await db.from("messages").select("*")
   .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)

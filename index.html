@@ -1,5 +1,5 @@
 
-<!DOCTYPE html>
+<!<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -68,16 +68,6 @@ label{display:block;font-size:14px;font-weight:700;margin-top:8px}
 .comment-author{display:flex;align-items:center;gap:8px;margin-bottom:5px;cursor:pointer}
 .comment-author img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#e9eefb}
 .comment-author strong{font-size:13px}
-
-/* REACTIONS */
-.reaction-section{margin:10px 0}
-.reaction-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.reaction-btn{background:#f0f2f7;color:#172033;border:1px solid #e1e5ee;padding:7px 10px;border-radius:20px;font-size:15px;margin:0}
-.reaction-btn.active{background:#dce7ff;border:2px solid #2457c5}
-.reaction-count{font-size:12px;margin-left:3px}
-.reaction-title{font-size:12px;color:var(--muted);margin-bottom:5px}
-.comment-box{margin-top:10px}
-.comment-box input{margin-bottom:5px}
 @media(min-width:700px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
 </style>
 </head>
@@ -227,7 +217,9 @@ const DEFAULT_AVATAR="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<sv
 function avatar(url){return url||DEFAULT_AVATAR;}
 function memberName(p){return p?.username||p?.display_name||"Membre";}
 function status(message,error=false){
- const el=$("status");el.textContent=message;el.style.display="block";
+ const el=$("status");
+ el.textContent=message;
+ el.style.display="block";
  el.style.background=error?"#ffe7e7":"#fff4db";
  el.style.color=error?"#8c1d2c":"#684500";
 }
@@ -235,7 +227,7 @@ function esc(value=""){
  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function profileButton(id){
- return `onclick="openMemberProfile('${String(id).replace(/'/g,"")}')"`;
+ return `onclick="openMemberProfile('${esc(id)}')"`;
 }
 
 /* ENVOI DES PHOTOS ET VIDÉOS */
@@ -276,7 +268,9 @@ async function getProfiles(ids){
  const {data,error}=await db.from("profiles")
   .select("id,username,display_name,avatar_url,bio,favorite_anime").in("id",unique);
  if(error){console.error(error);return {};}
- const result={};(data||[]).forEach(p=>result[p.id]=p);return result;
+ const result={};
+ (data||[]).forEach(p=>result[p.id]=p);
+ return result;
 }
 async function openMemberProfile(userId){
  if(!userId)return;
@@ -304,86 +298,6 @@ async function openMemberProfile(userId){
 }
 window.openMemberProfile=openMemberProfile;
 window.closeMemberProfile=()=> $("profileModal").classList.add("hidden");
-
-/* MOTEUR DES REACTIONS */
-const REACTION_EMOJIS=["❤️","😂","😅","👋","🤝","👊","🔥","👏","😮","👍"];
-
-async function loadReactions(type,targetId,containerId){
- const container=$(containerId);
- if(!container)return;
-
- const {data,error}=await db.from("reactions")
-  .select("user_id,emoji")
-  .eq("target_type",type)
-  .eq("target_id",targetId);
-
- if(error){
-  console.error("Erreur réactions :",error);
-  container.innerHTML="<span class='muted'>Réactions indisponibles.</span>";
-  return;
- }
-
- const reactions=data||[];
-
- container.innerHTML=`
-  <div class="reaction-section">
-   <div class="reaction-title">Réagir</div>
-   <div class="reaction-bar">
-    ${REACTION_EMOJIS.map(emoji=>{
-     const count=reactions.filter(r=>r.emoji===emoji).length;
-     const mine=reactions.some(r=>r.user_id===currentUser.id&&r.emoji===emoji);
-     return `
-      <button type="button"
-       class="reaction-btn ${mine?"active":""}"
-       onclick="setReaction('${type}',${Number(targetId)},'${emoji}','${containerId}')">
-       ${emoji}<span class="reaction-count">${count||""}</span>
-      </button>`;
-    }).join("")}
-   </div>
-  </div>`;
-}
-
-window.setReaction=async(type,targetId,emoji,containerId)=>{
- if(!currentUser)return status("Connecte-toi pour réagir.",true);
-
- const {data:existing,error:readError}=await db.from("reactions")
-  .select("id,emoji")
-  .eq("user_id",currentUser.id)
-  .eq("target_type",type)
-  .eq("target_id",targetId)
-  .maybeSingle();
-
- if(readError)return status("Lecture de la réaction impossible : "+readError.message,true);
-
- if(existing){
-  const {error:deleteError}=await db.from("reactions")
-   .delete()
-   .eq("id",existing.id)
-   .eq("user_id",currentUser.id);
-
-  if(deleteError)return status("Impossible de retirer la réaction : "+deleteError.message,true);
-
-  if(existing.emoji!==emoji){
-   const {error:insertError}=await db.from("reactions").insert({
-    user_id:currentUser.id,
-    target_type:type,
-    target_id:targetId,
-    emoji:emoji
-   });
-   if(insertError)return status("Réaction non enregistrée : "+insertError.message,true);
-  }
- }else{
-  const {error:insertError}=await db.from("reactions").insert({
-   user_id:currentUser.id,
-   target_type:type,
-   target_id:targetId,
-   emoji:emoji
-  });
-  if(insertError)return status("Réaction non enregistrée : "+insertError.message,true);
- }
-
- await loadReactions(type,targetId,containerId);
-};
 
 /* NAVIGATION */
 function showTab(name){
@@ -447,7 +361,8 @@ $("signupBtn").onclick=async()=>{
 $("loginBtn").onclick=async()=>{
  const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
  if(error)return status(error.message,true);
- status("Connexion réussie.");await refreshSession();
+ status("Connexion réussie.");
+ await refreshSession();
 };
 $("logoutBtn").onclick=async()=>{
  closeGroupRealtime();
@@ -474,12 +389,20 @@ $("profileAvatarFile").onchange=()=>{
  const file=$("profileAvatarFile").files[0],preview=$("profileAvatarPreview");
  if(!file)return;
  if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
-  status("Format non accepté. Choisis JPG, PNG, WEBP ou GIF.",true);$("profileAvatarFile").value="";return;
+  status("Format non accepté. Choisis JPG, PNG, WEBP ou GIF.",true);
+  $("profileAvatarFile").value="";
+  return;
  }
- if(file.size>MAX_MEDIA_SIZE){status("La photo dépasse la limite de 100 Mo.",true);$("profileAvatarFile").value="";return;}
+ if(file.size>MAX_MEDIA_SIZE){
+  status("La photo dépasse la limite de 100 Mo.",true);
+  $("profileAvatarFile").value="";
+  return;
+ }
  if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
- const objectUrl=URL.createObjectURL(file);preview.dataset.objectUrl=objectUrl;
- preview.src=objectUrl;preview.classList.remove("hidden");
+ const objectUrl=URL.createObjectURL(file);
+ preview.dataset.objectUrl=objectUrl;
+ preview.src=objectUrl;
+ preview.classList.remove("hidden");
 };
 $("saveProfileBtn").onclick=async()=>{
  try{
@@ -499,47 +422,53 @@ $("saveProfileBtn").onclick=async()=>{
   $("profileAvatar").value=avatarUrl||"";
   $("profileAvatarFile").value="";
   status("Profil et photo enregistrés !");
-  await loadProfile();await loadMyIdentity();
+  await loadProfile();
+  await loadMyIdentity();
  }catch(error){status("Enregistrement impossible : "+error.message,true);}
 };
 
-/* FIL D'ACTUALITE */
+/* FIL D'ACTUALITÉ */
 async function loadFeed(){
- const {data,error}=await db.from("posts").select("id,user_id,content,image_url,video_url,created_at")
+ const {data,error}=await db.from("posts")
+  .select("id,user_id,content,image_url,video_url,created_at")
   .order("created_at",{ascending:false}).limit(50);
  if(error)return status("Chargement du fil impossible : "+error.message,true);
+
  const profiles=await getProfiles((data||[]).map(p=>p.user_id));
+
  $("feedList").innerHTML=(data||[]).map(p=>{
   const user=profiles[p.user_id]||{};
+  const postId=String(p.id);
+
   return `<article class="post">
    <div class="author-line" ${profileButton(p.user_id)}>
     <img src="${esc(avatar(user.avatar_url))}" alt="Photo de profil">
-    <div><div class="author-name">${esc(memberName(user))}</div>
-     <div class="author-date">${p.created_at?new Date(p.created_at).toLocaleString("fr-FR"):""}</div></div>
+    <div>
+     <div class="author-name">${esc(memberName(user))}</div>
+     <div class="author-date">${p.created_at?new Date(p.created_at).toLocaleString("fr-FR"):""}</div>
+    </div>
    </div>
    <div>${esc(p.content||"")}</div>
    ${p.image_url?`<img src="${esc(p.image_url)}" alt="Image publiée" loading="lazy">`:""}
    ${p.video_url?`<video controls playsinline src="${esc(p.video_url)}"></video>`:""}
-   <div id="reactions-post-${Number(p.id)}"></div>
    <div>
-    <button class="secondary" onclick="loadComments(${Number(p.id)})">Commentaires</button>
-    ${p.user_id===currentUser.id?`<button class="danger" onclick="deletePost(${Number(p.id)})">Supprimer</button>`:""}
+    <button class="secondary" onclick="loadComments('${esc(postId)}')">Commentaires</button>
+    ${p.user_id===currentUser.id?`<button class="danger" onclick="deletePost('${esc(postId)}')">Supprimer</button>`:""}
    </div>
-   <div id="comments-${Number(p.id)}"></div>
-   <div class="row comment-box">
-    <input id="comment-input-${Number(p.id)}" placeholder="Écrire un commentaire">
-    <button onclick="addComment(${Number(p.id)})">Envoyer</button>
+   <div id="comments-${esc(postId)}"></div>
+   <div class="row">
+    <input id="comment-input-${esc(postId)}" placeholder="Écrire un commentaire">
+    <button onclick="addComment('${esc(postId)}')">Envoyer</button>
    </div>
   </article>`;
  }).join("")||"<p class='muted'>Aucune publication pour le moment. Lance la conversation !</p>";
-
- (data||[]).forEach(p=>{
-  loadReactions("post",p.id,"reactions-post-"+p.id);
- });
 }
+
 $("publishBtn").onclick=async()=>{
  try{
-  const content=$("postContent").value.trim(),imageFile=$("postImageFile").files[0],videoFile=$("postVideoFile").files[0];
+  const content=$("postContent").value.trim();
+  const imageFile=$("postImageFile").files[0];
+  const videoFile=$("postVideoFile").files[0];
   if(!content&&!imageFile&&!videoFile)return status("Ajoute un texte, une photo ou une vidéo.",true);
   if(imageFile&&videoFile)return status("Choisis une photo OU une vidéo par publication.",true);
   let image_url=null,video_url=null;
@@ -548,50 +477,86 @@ $("publishBtn").onclick=async()=>{
   status("Enregistrement de la publication...");
   const {error}=await db.from("posts").insert({user_id:currentUser.id,content,image_url,video_url});
   if(error)throw error;
-  $("postContent").value="";$("postImageFile").value="";$("postVideoFile").value="";
-  status("Publication ajoutée !");await loadFeed();
+  $("postContent").value="";
+  $("postImageFile").value="";
+  $("postVideoFile").value="";
+  status("Publication ajoutée !");
+  await loadFeed();
  }catch(error){status("Publication impossible : "+error.message,true);}
 };
+
 window.deletePost=async id=>{
  if(!confirm("Supprimer cette publication ?"))return;
- const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);
- if(error)status(error.message,true);else{status("Publication supprimée.");loadFeed();}
+ const {error}=await db.from("posts").delete().eq("id",String(id)).eq("user_id",currentUser.id);
+ if(error)status(error.message,true);
+ else{status("Publication supprimée.");await loadFeed();}
 };
-window.loadComments=async postId=>{
- const {data,error}=await db.from("comments").select("id,user_id,content,created_at").eq("post_id",postId).order("created_at");
+
+/* COMMENTAIRES DU FIL : IDENTIFIANT CONSERVÉ */
+window.loadComments=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+
+ const {data,error}=await db.from("comments")
+  .select("id,user_id,content,created_at")
+  .eq("post_id",postId)
+  .order("created_at");
+
  if(error)return status("Commentaires indisponibles : "+error.message,true);
+
  const profiles=await getProfiles((data||[]).map(c=>c.user_id));
- $("comments-"+postId).innerHTML=(data||[]).map(c=>{
+ const container=$("comments-"+postId);
+ if(!container)return;
+
+ container.innerHTML=(data||[]).map(c=>{
   const p=profiles[c.user_id]||{};
   return `<div class="item">
    <div class="comment-author" ${profileButton(c.user_id)}>
-    <img src="${esc(avatar(p.avatar_url))}" alt=""><strong>${esc(memberName(p))}</strong>
+    <img src="${esc(avatar(p.avatar_url))}" alt="">
+    <strong>${esc(memberName(p))}</strong>
    </div>
    <div>${esc(c.content)}</div>
-   <div id="reactions-comment-${Number(c.id)}"></div>
   </div>`;
  }).join("")||"<p class='muted'>Pas encore de commentaire.</p>";
-
- (data||[]).forEach(c=>{
-  loadReactions("comment",c.id,"reactions-comment-"+c.id);
- });
 };
-window.addComment=async postId=>{
- const input=$("comment-input-"+postId),content=input.value.trim();
- if(!content)return;
- const {error}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content});
+
+window.addComment=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+
+ const input=$("comment-input-"+postId);
+ if(!input)return status("Champ de commentaire introuvable.",true);
+
+ const content=input.value.trim();
+ if(!content)return status("Écris un commentaire.",true);
+
+ const {error}=await db.from("comments").insert({
+  post_id:postId,
+  user_id:currentUser.id,
+  content:content
+ });
+
  if(error)return status("Commentaire non envoyé : "+error.message,true);
- input.value="";await loadComments(postId);
+
+ input.value="";
+ status("Commentaire envoyé !");
+ await loadComments(postId);
 };
 
 /* MEMBRES ET PROFILS VISIBLES */
 async function loadMembers(){
- const {data,error}=await db.from("profiles").select("id,username,display_name,avatar_url,bio,favorite_anime")
+ const {data,error}=await db.from("profiles")
+  .select("id,username,display_name,avatar_url,bio,favorite_anime")
   .order("display_name").limit(100);
+
  if(error)return status("Liste des membres indisponible : "+error.message,true);
- memberCache=data||[];renderMembers(memberCache);
+
+ memberCache=data||[];
+ renderMembers(memberCache);
+
  $("messageRecipient").innerHTML='<option value="">Choisir un membre</option>'+
-  memberCache.filter(m=>m.id!==currentUser.id).map(m=>`<option value="${m.id}">${esc(memberName(m))}</option>`).join("");
+  memberCache.filter(m=>m.id!==currentUser.id)
+   .map(m=>`<option value="${esc(m.id)}">${esc(memberName(m))}</option>`).join("");
 }
 function renderMembers(list){
  $("membersList").innerHTML=list.map(m=>`
@@ -608,206 +573,378 @@ function renderMembers(list){
 }
 $("searchMembersBtn").onclick=()=>{
  const q=$("memberSearch").value.toLowerCase().trim();
- renderMembers(memberCache.filter(m=>(m.display_name||"").toLowerCase().includes(q)||(m.username||"").toLowerCase().includes(q)));
+ renderMembers(memberCache.filter(m=>
+  (m.display_name||"").toLowerCase().includes(q)||
+  (m.username||"").toLowerCase().includes(q)
+ ));
 };
 
 /* GROUPES */
 async function loadGroups(){
- $("groupRoom").classList.add("hidden");$("groupsList").classList.remove("hidden");
- const {data,error}=await db.from("groups").select("*").order("created_at",{ascending:false}).limit(50);
+ $("groupRoom").classList.add("hidden");
+ $("groupsList").classList.remove("hidden");
+
+ const {data,error}=await db.from("groups").select("*")
+  .order("created_at",{ascending:false}).limit(50);
+
  if(error)return status("Groupes indisponibles : "+error.message,true);
- const {data:members}=await db.from("group_members").select("group_id").eq("user_id",currentUser.id);
+
+ const {data:members}=await db.from("group_members")
+  .select("group_id").eq("user_id",currentUser.id);
+
  const joined=new Set((members||[]).map(m=>String(m.group_id)));
+
  $("groupsList").innerHTML=(data||[]).map(g=>`
-  <div class="item"><strong>${esc(g.name)}</strong><p>${esc(g.description||"")}</p>
-   ${joined.has(String(g.id))?`<button onclick="openGroup(${Number(g.id)})">Ouvrir le groupe</button>`:`<button onclick="joinGroup(${Number(g.id)})">Rejoindre</button>`}
+  <div class="item">
+   <strong>${esc(g.name)}</strong>
+   <p>${esc(g.description||"")}</p>
+   ${joined.has(String(g.id))?
+    `<button onclick="openGroup('${esc(g.id)}')">Ouvrir le groupe</button>`:
+    `<button onclick="joinGroup('${esc(g.id)}')">Rejoindre</button>`}
   </div>`).join("")||"<p class='muted'>Aucun groupe pour le moment.</p>";
 }
+
 $("createGroupBtn").onclick=async()=>{
- const name=$("groupName").value.trim(),description=$("groupDescription").value.trim();
+ const name=$("groupName").value.trim();
+ const description=$("groupDescription").value.trim();
  if(!name)return status("Donne un nom au groupe.",true);
- const {data,error}=await db.from("groups").insert({name,description,created_by:currentUser.id}).select("id").single();
+
+ const {data,error}=await db.from("groups")
+  .insert({name,description,created_by:currentUser.id})
+  .select("id").single();
+
  if(error)return status("Création impossible : "+error.message,true);
- const joined=await db.from("group_members").insert({group_id:data.id,user_id:currentUser.id});
+
+ const joined=await db.from("group_members")
+  .insert({group_id:data.id,user_id:currentUser.id});
+
  if(joined.error)return status("Groupe créé, mais inscription au groupe impossible : "+joined.error.message,true);
- $("groupName").value="";$("groupDescription").value="";
- status("Groupe créé.");loadGroups();
+
+ $("groupName").value="";
+ $("groupDescription").value="";
+ status("Groupe créé.");
+ loadGroups();
 };
+
 window.joinGroup=async groupId=>{
- const {error}=await db.from("group_members").upsert({group_id:groupId,user_id:currentUser.id},{onConflict:"group_id,user_id"});
+ const {error}=await db.from("group_members")
+  .upsert({group_id:groupId,user_id:currentUser.id},{onConflict:"group_id,user_id"});
+
  if(error)return status("Impossible de rejoindre : "+error.message,true);
- status("Tu as rejoint le groupe !");await openGroup(groupId);
+ status("Tu as rejoint le groupe !");
+ await openGroup(groupId);
 };
+
 $("backToGroupsBtn").onclick=()=>{
- closeGroupRealtime();$("groupRoom").classList.add("hidden");$("groupsList").classList.remove("hidden");loadGroups();
+ closeGroupRealtime();
+ $("groupRoom").classList.add("hidden");
+ $("groupsList").classList.remove("hidden");
+ loadGroups();
 };
+
 async function openGroup(groupId){
  closeGroupRealtime();
- const {data:membership,error:memberError}=await db.from("group_members").select("group_id")
-  .eq("group_id",groupId).eq("user_id",currentUser.id).maybeSingle();
+
+ const {data:membership,error:memberError}=await db.from("group_members")
+  .select("group_id").eq("group_id",groupId)
+  .eq("user_id",currentUser.id).maybeSingle();
+
  if(memberError)return status("Vérification de l'adhésion impossible : "+memberError.message,true);
  if(!membership)return status("Tu dois rejoindre ce groupe avant de l'ouvrir.",true);
+
  const {data:group,error}=await db.from("groups").select("*").eq("id",groupId).single();
  if(error)return status("Impossible d'ouvrir le groupe : "+error.message,true);
- activeGroup=group;$("groupsList").classList.add("hidden");$("groupRoom").classList.remove("hidden");
- $("groupRoomTitle").textContent=group.name;$("groupRoomDescription").textContent=group.description||"Bienvenue dans ce groupe !";
- await loadGroupMembers();await loadGroupChat();await loadGroupPosts();startGroupRealtime(groupId);
+
+ activeGroup=group;
+ $("groupsList").classList.add("hidden");
+ $("groupRoom").classList.remove("hidden");
+ $("groupRoomTitle").textContent=group.name;
+ $("groupRoomDescription").textContent=group.description||"Bienvenue dans ce groupe !";
+
+ await loadGroupMembers();
+ await loadGroupChat();
+ await loadGroupPosts();
+ startGroupRealtime(groupId);
 }
 window.openGroup=openGroup;
 
 async function loadGroupMembers(){
  if(!activeGroup)return;
- const {data,error}=await db.from("group_members").select("user_id").eq("group_id",activeGroup.id);
+
+ const {data,error}=await db.from("group_members")
+  .select("user_id").eq("group_id",activeGroup.id);
+
  if(error)return status("Liste des membres du groupe indisponible : "+error.message,true);
+
  const profiles=await getProfiles((data||[]).map(m=>m.user_id));
+
  $("groupMembersList").innerHTML=Object.values(profiles).map(p=>
-  `<span class="group-member" ${profileButton(p.id)}><img src="${esc(avatar(p.avatar_url))}" alt="">${esc(memberName(p))}</span>`
+  `<span class="group-member" ${profileButton(p.id)}>
+   <img src="${esc(avatar(p.avatar_url))}" alt="">
+   ${esc(memberName(p))}
+  </span>`
  ).join("")||"<p class='muted'>Aucun membre pour le moment.</p>";
 }
+
 async function loadGroupChat(){
  if(!activeGroup)return;
- const {data,error}=await db.from("group_messages").select("id,group_id,user_id,content,created_at")
-  .eq("group_id",activeGroup.id).order("created_at",{ascending:true}).limit(100);
+
+ const {data,error}=await db.from("group_messages")
+  .select("id,group_id,user_id,content,created_at")
+  .eq("group_id",activeGroup.id)
+  .order("created_at",{ascending:true}).limit(100);
+
  if(error)return status("Discussion indisponible : "+error.message,true);
+
  const profiles=await getProfiles((data||[]).map(m=>m.user_id));
+
  $("groupChatList").innerHTML=(data||[]).map(m=>{
   const p=profiles[m.user_id]||{};
   return `<div class="chat-message ${m.user_id===currentUser.id?"mine":""}">
    <div class="author-line" ${profileButton(m.user_id)}>
     <img src="${esc(avatar(p.avatar_url))}" alt="">
-    <div><div class="author-name">${esc(memberName(p))}</div><div class="author-date">${m.created_at?new Date(m.created_at).toLocaleString("fr-FR"):""}</div></div>
-   </div><div>${esc(m.content||"")}</div></div>`;
+    <div>
+     <div class="author-name">${esc(memberName(p))}</div>
+     <div class="author-date">${m.created_at?new Date(m.created_at).toLocaleString("fr-FR"):""}</div>
+    </div>
+   </div>
+   <div>${esc(m.content||"")}</div>
+  </div>`;
  }).join("")||"<p class='muted'>Pas encore de message. Commence la discussion !</p>";
+
  $("groupChatList").scrollTop=$("groupChatList").scrollHeight;
 }
+
 $("sendGroupMessageBtn").onclick=async()=>{
  if(!activeGroup)return;
+
  const content=$("groupMessageInput").value.trim();
  if(!content)return status("Écris un message avant d'envoyer.",true);
- const {error}=await db.from("group_messages").insert({group_id:activeGroup.id,user_id:currentUser.id,content});
+
+ const {error}=await db.from("group_messages")
+  .insert({group_id:activeGroup.id,user_id:currentUser.id,content});
+
  if(error)return status("Message non envoyé : "+error.message,true);
- $("groupMessageInput").value="";await loadGroupChat();
+
+ $("groupMessageInput").value="";
+ await loadGroupChat();
 };
+
+/* PUBLICATIONS DE GROUPE */
 async function loadGroupPosts(){
  if(!activeGroup)return;
- const {data,error}=await db.from("group_posts").select("id,group_id,user_id,content,image_url,video_url,created_at")
-  .eq("group_id",activeGroup.id).order("created_at",{ascending:false}).limit(50);
+
+ const {data,error}=await db.from("group_posts")
+  .select("id,group_id,user_id,content,image_url,video_url,created_at")
+  .eq("group_id",activeGroup.id)
+  .order("created_at",{ascending:false}).limit(50);
+
  if(error)return status("Publications du groupe indisponibles : "+error.message,true);
+
  const profiles=await getProfiles((data||[]).map(p=>p.user_id));
+
  $("groupPostsList").innerHTML=(data||[]).map(p=>{
   const user=profiles[p.user_id]||{};
+  const postId=String(p.id);
+
   return `<article class="post">
    <div class="author-line" ${profileButton(p.user_id)}>
     <img src="${esc(avatar(user.avatar_url))}" alt="">
-    <div><div class="author-name">${esc(memberName(user))}</div><div class="author-date">${p.created_at?new Date(p.created_at).toLocaleString("fr-FR"):""}</div></div>
+    <div>
+     <div class="author-name">${esc(memberName(user))}</div>
+     <div class="author-date">${p.created_at?new Date(p.created_at).toLocaleString("fr-FR"):""}</div>
+    </div>
    </div>
    <div>${esc(p.content||"")}</div>
    ${p.image_url?`<img src="${esc(p.image_url)}" alt="Image du groupe" loading="lazy">`:""}
    ${p.video_url?`<video controls playsinline src="${esc(p.video_url)}"></video>`:""}
-   <div id="reactions-group-post-${Number(p.id)}"></div>
-   <button class="secondary" onclick="loadGroupPostComments(${Number(p.id)})">Voir les commentaires</button>
-   ${p.user_id===currentUser.id?`<button class="danger" onclick="deleteGroupPost(${Number(p.id)})">Supprimer</button>`:""}
-   <div id="group-comments-${Number(p.id)}"></div>
-   <div class="row comment-box">
-    <input id="group-comment-input-${Number(p.id)}" placeholder="Écrire un commentaire">
-    <button onclick="addGroupPostComment(${Number(p.id)})">Envoyer</button>
+   <button class="secondary" onclick="loadGroupPostComments('${esc(postId)}')">Voir les commentaires</button>
+   ${p.user_id===currentUser.id?`<button class="danger" onclick="deleteGroupPost('${esc(postId)}')">Supprimer</button>`:""}
+   <div id="group-comments-${esc(postId)}"></div>
+   <div class="row">
+    <input id="group-comment-input-${esc(postId)}" placeholder="Écrire un commentaire">
+    <button onclick="addGroupPostComment('${esc(postId)}')">Envoyer</button>
    </div>
   </article>`;
  }).join("")||"<p class='muted'>Aucune publication dans ce groupe pour le moment.</p>";
-
- (data||[]).forEach(p=>{
-  loadReactions("group_post",p.id,"reactions-group-post-"+p.id);
- });
 }
+
 $("publishGroupPostBtn").onclick=async()=>{
  try{
   if(!activeGroup)return;
-  const content=$("groupPostContent").value.trim(),imageFile=$("groupPostImageFile").files[0],videoFile=$("groupPostVideoFile").files[0];
+
+  const content=$("groupPostContent").value.trim();
+  const imageFile=$("groupPostImageFile").files[0];
+  const videoFile=$("groupPostVideoFile").files[0];
+
   if(!content&&!imageFile&&!videoFile)return status("Ajoute un texte, une photo ou une vidéo.",true);
   if(imageFile&&videoFile)return status("Choisis une photo OU une vidéo par publication.",true);
+
   let image_url=null,video_url=null;
   if(imageFile)image_url=await uploadMediaFile(imageFile);
   if(videoFile)video_url=await uploadMediaFile(videoFile);
+
   status("Enregistrement de la publication...");
-  const {error}=await db.from("group_posts").insert({group_id:activeGroup.id,user_id:currentUser.id,content,image_url,video_url});
+
+  const {error}=await db.from("group_posts").insert({
+   group_id:activeGroup.id,
+   user_id:currentUser.id,
+   content,image_url,video_url
+  });
+
   if(error)throw error;
-  $("groupPostContent").value="";$("groupPostImageFile").value="";$("groupPostVideoFile").value="";
-  status("Publication ajoutée au groupe !");await loadGroupPosts();
+
+  $("groupPostContent").value="";
+  $("groupPostImageFile").value="";
+  $("groupPostVideoFile").value="";
+  status("Publication ajoutée au groupe !");
+  await loadGroupPosts();
+
  }catch(error){status("Publication non envoyée : "+error.message,true);}
 };
-window.loadGroupPostComments=async postId=>{
- const {data,error}=await db.from("group_post_comments").select("id,post_id,user_id,content,created_at")
-  .eq("post_id",postId).order("created_at",{ascending:true});
+
+/* COMMENTAIRES DES PUBLICATIONS DE GROUPE */
+window.loadGroupPostComments=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+
+ const {data,error}=await db.from("group_post_comments")
+  .select("id,post_id,user_id,content,created_at")
+  .eq("post_id",postId)
+  .order("created_at",{ascending:true});
+
  if(error)return status("Commentaires indisponibles : "+error.message,true);
+
  const profiles=await getProfiles((data||[]).map(c=>c.user_id));
- $("group-comments-"+postId).innerHTML=(data||[]).map(c=>{
+ const container=$("group-comments-"+postId);
+ if(!container)return;
+
+ container.innerHTML=(data||[]).map(c=>{
   const p=profiles[c.user_id]||{};
   return `<div class="item">
    <div class="comment-author" ${profileButton(c.user_id)}>
-    <img src="${esc(avatar(p.avatar_url))}" alt=""><strong>${esc(memberName(p))}</strong>
+    <img src="${esc(avatar(p.avatar_url))}" alt="">
+    <strong>${esc(memberName(p))}</strong>
    </div>
    <div>${esc(c.content)}</div>
-   <div id="reactions-group-comment-${Number(c.id)}"></div>
   </div>`;
  }).join("")||"<p class='muted'>Pas encore de commentaire.</p>";
+};
 
- (data||[]).forEach(c=>{
-  loadReactions("group_comment",c.id,"reactions-group-comment-"+c.id);
+window.addGroupPostComment=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+
+ const input=$("group-comment-input-"+postId);
+ if(!input)return status("Champ de commentaire introuvable.",true);
+
+ const content=input.value.trim();
+ if(!content)return status("Écris un commentaire.",true);
+
+ const {error}=await db.from("group_post_comments").insert({
+  post_id:postId,
+  user_id:currentUser.id,
+  content:content
  });
-};
-window.addGroupPostComment=async postId=>{
- const input=$("group-comment-input-"+postId),content=input.value.trim();
- if(!content)return;
- const {error}=await db.from("group_post_comments").insert({post_id:postId,user_id:currentUser.id,content});
+
  if(error)return status("Commentaire non envoyé : "+error.message,true);
- input.value="";await loadGroupPostComments(postId);
-};
-window.deleteGroupPost=async postId=>{
- if(!confirm("Supprimer cette publication du groupe ?"))return;
- const {error}=await db.from("group_posts").delete().eq("id",postId).eq("user_id",currentUser.id);
- if(error)return status("Suppression impossible : "+error.message,true);
- status("Publication supprimée.");loadGroupPosts();
+
+ input.value="";
+ status("Commentaire envoyé !");
+ await loadGroupPostComments(postId);
 };
 
-/* MISE A JOUR EN DIRECT */
+window.deleteGroupPost=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+ if(!confirm("Supprimer cette publication du groupe ?"))return;
+
+ const {error}=await db.from("group_posts")
+  .delete().eq("id",postId).eq("user_id",currentUser.id);
+
+ if(error)return status("Suppression impossible : "+error.message,true);
+
+ status("Publication supprimée.");
+ await loadGroupPosts();
+};
+
+/* MISE À JOUR EN DIRECT */
 function startGroupRealtime(groupId){
- if(groupRealtimeChannel){db.removeChannel(groupRealtimeChannel);groupRealtimeChannel=null;}
+ if(groupRealtimeChannel){
+  db.removeChannel(groupRealtimeChannel);
+  groupRealtimeChannel=null;
+ }
+
  groupRealtimeChannel=db.channel("mk-group-"+groupId)
-  .on("postgres_changes",{event:"INSERT",schema:"public",table:"group_messages",filter:"group_id=eq."+groupId},()=>loadGroupChat())
-  .on("postgres_changes",{event:"INSERT",schema:"public",table:"group_posts",filter:"group_id=eq."+groupId},()=>loadGroupPosts())
-  .subscribe(state=>{if(state==="CHANNEL_ERROR")status("La mise à jour en direct rencontre un problème. Tu peux toujours actualiser la page.",true);});
+  .on("postgres_changes",{
+   event:"INSERT",schema:"public",table:"group_messages",
+   filter:"group_id=eq."+groupId
+  },()=>loadGroupChat())
+  .on("postgres_changes",{
+   event:"INSERT",schema:"public",table:"group_posts",
+   filter:"group_id=eq."+groupId
+  },()=>loadGroupPosts())
+  .subscribe(state=>{
+   if(state==="CHANNEL_ERROR"){
+    status("La mise à jour en direct rencontre un problème. Tu peux toujours actualiser la page.",true);
+   }
+  });
 }
+
 function closeGroupRealtime(){
- if(groupRealtimeChannel){db.removeChannel(groupRealtimeChannel);groupRealtimeChannel=null;}
+ if(groupRealtimeChannel){
+  db.removeChannel(groupRealtimeChannel);
+  groupRealtimeChannel=null;
+ }
  activeGroup=null;
 }
 
-/* MESSAGES PRIVES */
+/* MESSAGES PRIVÉS */
 async function loadMessages(){
- const {data,error}=await db.from("messages").select("*")
+ const {data,error}=await db.from("messages")
+  .select("*")
   .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
   .order("created_at",{ascending:true}).limit(100);
+
  if(error)return status("Messages indisponibles : "+error.message,true);
+
  const ids=[...new Set((data||[]).flatMap(m=>[m.sender_id,m.receiver_id]))];
  const profiles=await getProfiles(ids);
+
  $("messagesList").innerHTML=(data||[]).map(m=>{
-  const sender=profiles[m.sender_id]||{},receiver=profiles[m.receiver_id]||{};
+  const sender=profiles[m.sender_id]||{};
+  const receiver=profiles[m.receiver_id]||{};
   return `<div class="item">
    <div class="meta">${esc(memberName(sender))} → ${esc(memberName(receiver))}</div>
    ${esc(m.content||"")}
   </div>`;
  }).join("")||"<p class='muted'>Aucun message pour le moment.</p>";
 }
+
 $("sendMessageBtn").onclick=async()=>{
- const receiver_id=$("messageRecipient").value,content=$("messageContent").value.trim();
+ const receiver_id=$("messageRecipient").value;
+ const content=$("messageContent").value.trim();
+
  if(!receiver_id)return status("Choisis un destinataire.",true);
  if(!content)return status("Écris ton message.",true);
- const {error}=await db.from("messages").insert({sender_id:currentUser.id,receiver_id,content});
+
+ const {error}=await db.from("messages").insert({
+  sender_id:currentUser.id,
+  receiver_id,
+  content
+ });
+
  if(error)return status("Message non envoyé : "+error.message,true);
- $("messageContent").value="";status("Message envoyé.");loadMessages();
+
+ $("messageContent").value="";
+ status("Message envoyé !");
+ await loadMessages();
 };
 
-db.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0);});
+db.auth.onAuthStateChange(()=>{
+ setTimeout(refreshSession,0);
+});
+
 refreshSession();
 </script>
 </body>

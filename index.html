@@ -646,8 +646,12 @@ window.deleteGroupPost=async postId=>{
  loadGroupPosts();
 };
 
+
 function startGroupRealtime(groupId){
- closeGroupRealtime();
+ if(groupRealtimeChannel){
+  db.removeChannel(groupRealtimeChannel);
+  groupRealtimeChannel=null;
+ }
 
  groupRealtimeChannel=db.channel("mk-group-"+groupId)
   .on("postgres_changes",{
@@ -663,7 +667,9 @@ function startGroupRealtime(groupId){
    filter:"group_id=eq."+groupId
   },()=>loadGroupPosts())
   .subscribe((state)=>{
-   if(state==="CHANNEL_ERROR")status("La mise à jour en direct rencontre un problème. Tu peux toujours actualiser la page.",true);
+   if(state==="CHANNEL_ERROR"){
+    status("La mise à jour en direct rencontre un problème. Tu peux toujours actualiser la page.",true);
+   }
   });
 }
 
@@ -674,6 +680,7 @@ function closeGroupRealtime(){
  }
  activeGroup=null;
 }
+
 
 /* MESSAGES PRIVÉS */
 

@@ -1,268 +1,790 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="MK Anime World : une communauté pour les passionnés d'anime et de manga.">
-  <title>MK Anime World — La communauté des Otakus</title>
-  <style>
-    :root {
-      --navy: #101a35;
-      --panel: #182544;
-      --panel2: #202f52;
-      --red: #e53945;
-      --blue: #287bff;
-      --white: #f7f9ff;
-      --muted: #b9c4dc;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; background: var(--navy); color: var(--white);
-      font-family: Arial, Helvetica, sans-serif; line-height: 1.6;
-    }
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(1100px, 92%); margin: auto; }
-    header {
-      position: sticky; top: 0; z-index: 5;
-      background: rgba(16,26,53,.96); border-bottom: 1px solid #2b3b60;
-      backdrop-filter: blur(10px);
-    }
-    .nav { min-height: 72px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
-    .brand { font-weight:900; font-size:1.15rem; letter-spacing:.4px; }
-    .brand span { color: var(--red); }
-    nav { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
-    nav a { color:var(--muted); font-size:.95rem; }
-    nav a:hover { color:white; }
-    .btn {
-      display:inline-block; border:0; border-radius:12px; padding:12px 18px;
-      color:white; font-weight:700; cursor:pointer; background:var(--red);
-    }
-    .btn.blue { background:var(--blue); }
-    .hero { padding:76px 0 58px; text-align:center; }
-    .eyebrow { color:#86b2ff; font-weight:700; letter-spacing:2px; text-transform:uppercase; font-size:.78rem; }
-    h1 { font-size:clamp(2.3rem, 7vw, 4.6rem); line-height:1.08; margin:14px 0; }
-    h1 span { color:var(--red); }
-    .hero p { max-width:680px; margin:0 auto 26px; color:var(--muted); font-size:1.1rem; }
-    .hero-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
-    .tagline { margin-top:25px; color:#91a5cb; font-size:.9rem; }
-    section { padding:48px 0; }
-    .section-title { text-align:center; margin:0 0 10px; font-size:2rem; }
-    .section-intro { text-align:center; color:var(--muted); max-width:650px; margin:0 auto 28px; }
-    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
-    .card {
-      background:var(--panel); border:1px solid #2b3b60; border-radius:18px;
-      padding:22px; min-height:170px;
-    }
-    .icon { font-size:2rem; }
-    .card h3 { margin:8px 0 5px; }
-    .card p { margin:0; color:var(--muted); font-size:.94rem; }
-    .groups { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-    .group { background:var(--panel2); border-radius:16px; padding:20px; border:1px solid #34466e; }
-    .group small { color:#9bbcff; }
-    .join {
-      background:linear-gradient(135deg,#19294c,#202f52);
-      border:1px solid #34466e; border-radius:22px; padding:30px; text-align:center;
-    }
-    .join p { color:var(--muted); max-width:650px; margin:8px auto 20px; }
-    .notice {
-      background:#2a2437; border:1px solid #72506b; color:#f5d9e7;
-      border-radius:12px; padding:13px 15px; font-size:.9rem; text-align:left;
-      margin-top:18px;
-    }
-    footer { border-top:1px solid #2b3b60; padding:24px 0; color:var(--muted); text-align:center; font-size:.9rem; }
-    @media (max-width:760px) {
-      .grid { grid-template-columns:repeat(2,1fr); }
-      .groups { grid-template-columns:1fr; }
-      .nav { padding:14px 0; align-items:flex-start; flex-direction:column; }
-      nav { gap:13px; }
-      .hero { padding:58px 0 42px; }
-    }
-    @media (max-width:420px) { .grid { grid-template-columns:1fr; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MK Anime World : le réseau social des passionnés d'anime et de manga.">
+<title>MK Anime World</title>
+
+<style>
+:root {
+  --navy:#101a35;
+  --panel:#182544;
+  --panel2:#202f52;
+  --red:#e53945;
+  --blue:#287bff;
+  --white:#f7f9ff;
+  --muted:#b9c4dc;
+  --border:#34466e;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--navy);
+  color:var(--white);
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.6;
+}
+button,input,textarea {font:inherit}
+button,a {cursor:pointer}
+a {color:inherit;text-decoration:none}
+.container {width:min(1050px,92%);margin:auto}
+header {
+  background:rgba(16,26,53,.97);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:10;
+}
+.nav {
+  min-height:72px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  padding:12px 0;
+}
+.brand {font-size:1.2rem;font-weight:900}
+.brand span {color:var(--red)}
+nav {display:flex;gap:17px;flex-wrap:wrap}
+nav a {color:var(--muted)}
+nav a:hover {color:white}
+.btn {
+  border:0;
+  border-radius:11px;
+  background:var(--red);
+  color:white;
+  padding:11px 17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.btn.blue {background:var(--blue)}
+.btn.secondary {
+  background:var(--panel2);
+  border:1px solid var(--border);
+}
+button:disabled {opacity:.6;cursor:not-allowed}
+.hero {text-align:center;padding:75px 0 55px}
+.eyebrow {
+  color:#86b2ff;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  font-size:.8rem;
+  font-weight:bold;
+}
+h1 {font-size:clamp(2.2rem,7vw,4rem);line-height:1.12}
+.hero h1 span {color:var(--red)}
+.hero p,.muted {color:var(--muted)}
+.hero p {max-width:680px;margin:15px auto 25px}
+.actions {display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+section {padding:42px 0}
+.section-title {text-align:center;font-size:2rem;margin:0 0 10px}
+.section-intro {
+  color:var(--muted);
+  text-align:center;
+  max-width:650px;
+  margin:0 auto 28px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+}
+.card,.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:21px;
+}
+.card h3 {margin:8px 0}
+.card p {color:var(--muted);margin:0}
+.icon {font-size:2rem}
+.groups {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+.group {
+  background:var(--panel2);
+  border:1px solid var(--border);
+  padding:20px;
+  border-radius:15px;
+}
+.group p {color:var(--muted)}
+.group small {color:#9bbcff}
+.join {
+  max-width:650px;
+  margin:auto;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:25px;
+}
+.form-group {margin:13px 0}
+label {
+  display:block;
+  margin-bottom:5px;
+  font-weight:bold;
+}
+input,textarea {
+  width:100%;
+  padding:13px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:#101a35;
+  color:white;
+  outline:none;
+}
+input:focus,textarea:focus {border-color:var(--blue)}
+textarea {resize:vertical;min-height:90px}
+form button {margin-top:10px}
+.auth-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+.message {
+  padding:12px;
+  border-radius:10px;
+  background:#202f52;
+  color:#dce7ff;
+  margin-top:15px;
+  overflow-wrap:anywhere;
+}
+.hidden {display:none!important}
+.member-header {
+  text-align:center;
+  padding:30px 15px;
+}
+.avatar {
+  width:110px;
+  height:110px;
+  border-radius:50%;
+  border:3px solid var(--blue);
+  object-fit:cover;
+  background:var(--panel2);
+}
+.profile-layout {
+  display:grid;
+  grid-template-columns:1fr 1.5fr;
+  gap:20px;
+}
+.profile-preview {text-align:center}
+.profile-preview h2 {margin-bottom:0}
+.profile-preview p {color:var(--muted)}
+.member-nav {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin:15px 0 25px;
+}
+.member-nav button {background:var(--panel2)}
+.status {color:#9bbcff;font-size:.9rem}
+footer {
+  border-top:1px solid var(--border);
+  padding:25px 0;
+  text-align:center;
+  color:var(--muted);
+}
+@media(max-width:760px) {
+  .grid {grid-template-columns:repeat(2,1fr)}
+  .groups {grid-template-columns:1fr}
+  .auth-grid,.profile-layout {grid-template-columns:1fr}
+  .hero {padding:50px 0 35px}
+  .nav {justify-content:center}
+  nav {justify-content:center}
+}
+@media(max-width:420px) {
+  .grid {grid-template-columns:1fr}
+  .join {padding:17px}
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <div class="container nav">
-      <a class="brand" href="#">MK <span>ANIME</span> WORLD</a>
-      <nav aria-label="Navigation principale">
-        <a href="#univers">La communauté</a>
-        <a href="#groupes">Groupes</a>
-        <a href="#rejoindre">Nous rejoindre</a>
-      </nav>
-    </div>
-  </header>
 
-  <main>
-    <section class="hero container">
-      <div class="eyebrow">Le rendez-vous des passionnés</div>
-      <h1>Entre dans ton <span>univers anime</span>.</h1>
-      <p>Découvre des passionnés, échange tes recommandations et partage ta passion pour les animes et les mangas dans une même communauté.</p>
-      <div class="hero-actions">
-        <a class="btn" href="#rejoindre">Découvrir le projet</a>
-        <a class="btn blue" href="#univers">Explorer la communauté</a>
-      </div>
-      <div class="tagline">Discussions · Groupes · Profils · Partage</div>
-    </section>
+<header>
+  <div class="container nav">
+    <a class="brand" href="#" onclick="showHome()">MK <span>ANIME</span> WORLD</a>
 
-    <section id="univers" class="container">
-      <h2 class="section-title">Un espace pour chaque Otaku</h2>
-      <p class="section-intro">Notre objectif : réunir les fans d'anime et de manga dans un espace convivial, respectueux et facile à utiliser.</p>
-      <div class="grid">
-        <article class="card"><div class="icon">👤</div><h3>Ton profil</h3><p>Chaque membre pourra créer son pseudo, son avatar et présenter ses animes préférés.</p></article>
-        <article class="card"><div class="icon">💬</div><h3>Discussions</h3><p>Échanger des avis, parler des épisodes et partager ses découvertes.</p></article>
-        <article class="card"><div class="icon">👥</div><h3>Groupes</h3><p>Rejoindre des espaces consacrés à ses univers et genres favoris.</p></article>
-        <article class="card"><div class="icon">📷</div><h3>Publications</h3><p>Partager des créations et des médias autorisés, dans le respect des autres.</p></article>
-      </div>
-    </section>
-
-    <section id="groupes" class="container">
-      <h2 class="section-title">Quelques univers à explorer</h2>
-      <p class="section-intro">Les groupes seront créés et animés par la communauté, avec des règles claires.</p>
-      <div class="groups">
-        <article class="group"><small>GROUPE À VENIR</small><h3>⚔️ Action & Shōnen</h3><p>Combats, héros et grandes aventures.</p></article>
-        <article class="group"><small>GROUPE À VENIR</small><h3>🌌 Isekai & Fantasy</h3><p>Autres mondes, magie et réincarnation.</p></article>
-        <article class="group"><small>GROUPE À VENIR</small><h3>🖤 Anime mystère</h3><p>Enquêtes, suspense et univers sombres.</p></article>
-      </div>
-    </section>
-
-   <section id="rejoindre" class="container">
-  <div class="join">
-    <h2 class="section-title">Rejoins MK Anime World</h2>
-    <p>Crée ton compte ou connecte-toi pour rejoindre la communauté.</p>
-
-    <h3>Créer un compte</h3>
-    <form id="signup-form">
-      <input id="signup-name" type="text" placeholder="Nom affiché" required>
-      <input id="signup-username" type="text" placeholder="Ton pseudo" required>
-      <input id="signup-email" type="email" placeholder="Adresse e-mail" required>
-      <input id="signup-password" type="password" placeholder="Mot de passe" required>
-      <button class="btn" type="submit">Créer mon compte</button>
-    </form>
-
-    <h3>Déjà membre ? Connexion</h3>
-    <form id="login-form">
-      <input id="login-email" type="email" placeholder="Adresse e-mail" required>
-      <input id="login-password" type="password" placeholder="Mot de passe" required>
-      <button class="btn blue" type="submit">Me connecter</button>
-    </form>
-
-    <p id="auth-message"></p>
+    <nav>
+      <a href="#univers">Communauté</a>
+      <a href="#groupes">Groupes</a>
+      <a href="#rejoindre" id="nav-login">Connexion</a>
+      <a href="#member-home" id="nav-profile" class="hidden">Mon profil</a>
+    </nav>
   </div>
-</section>
-    <section id="member-home" class="container" style="display:none; padding:40px 0;">
-  <div class="join">
-    <h1>Bienvenue sur MK Anime World !</h1>
-    <p id="member-name">Bienvenue dans ta communauté.</p>
-    <h2>Ton espace membre</h2>
+</header>
+
+<main>
+
+<!-- ACCUEIL -->
+<div id="home-page">
+
+  <section class="hero container">
+    <div class="eyebrow">Le rendez-vous des passionnés</div>
+    <h1>Entre dans ton <span>univers anime</span>.</h1>
+    <p>
+      Découvre des passionnés, échange tes recommandations
+      et partage ta passion pour les animes et les mangas.
+    </p>
+    <div class="actions">
+      <a class="btn" href="#rejoindre">Créer mon compte</a>
+      <a class="btn blue" href="#univers">Explorer</a>
+    </div>
+    <p class="muted">Discussions · Groupes · Profils · Partage</p>
+  </section>
+
+  <section id="univers" class="container">
+    <h2 class="section-title">Un espace pour chaque Otaku</h2>
+    <p class="section-intro">
+      Une communauté pour réunir les fans d'anime et de manga.
+    </p>
     <div class="grid">
       <article class="card">
         <div class="icon">👤</div>
-        <h3>Mon profil</h3>
-        <p>Retrouve tes informations de membre.</p>
+        <h3>Ton profil</h3>
+        <p>Présente-toi et affiche tes animes préférés.</p>
       </article>
       <article class="card">
-        <div class="icon">📝</div>
-        <h3>Publications</h3>
-        <p>Ton espace pour partager avec les autres.</p>
+        <div class="icon">💬</div>
+        <h3>Discussions</h3>
+        <p>Échange tes avis et tes découvertes.</p>
       </article>
       <article class="card">
         <div class="icon">👥</div>
         <h3>Groupes</h3>
-        <p>Retrouve les communautés anime.</p>
+        <p>Retrouve les passionnés de tes univers favoris.</p>
       </article>
       <article class="card">
-        <div class="icon">💬</div>
-        <h3>Messages</h3>
-        <p>Ton futur espace de discussion.</p>
+        <div class="icon">📷</div>
+        <h3>Publications</h3>
+        <p>Un espace prévu pour partager tes créations.</p>
       </article>
     </div>
-    <button class="btn" id="logout-button" type="button">Déconnexion</button>
+  </section>
+
+  <section id="groupes" class="container">
+    <h2 class="section-title">Nos univers</h2>
+    <p class="section-intro">Des espaces thématiques pour les Otakus.</p>
+    <div class="groups">
+      <article class="group">
+        <small>UNIVERS</small>
+        <h3>⚔️ Action & Shōnen</h3>
+        <p>Combats, héros et aventures.</p>
+      </article>
+      <article class="group">
+        <small>UNIVERS</small>
+        <h3>🌌 Isekai & Fantasy</h3>
+        <p>Magie, réincarnation et autres mondes.</p>
+      </article>
+      <article class="group">
+        <small>UNIVERS</small>
+        <h3>🖤 Mystère</h3>
+        <p>Enquêtes, suspense et univers sombres.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- INSCRIPTION ET CONNEXION -->
+  <section id="rejoindre" class="container">
+    <div class="join">
+      <h2 class="section-title">Rejoins MK Anime World</h2>
+      <p class="section-intro">
+        Crée ton compte ou connecte-toi.
+      </p>
+
+      <div class="auth-grid">
+        <div>
+          <h3>Créer un compte</h3>
+          <form id="signup-form">
+            <div class="form-group">
+              <label for="signup-name">Nom affiché</label>
+              <input id="signup-name" type="text" maxlength="60" required>
+            </div>
+            <div class="form-group">
+              <label for="signup-username">Pseudo</label>
+              <input id="signup-username" type="text" maxlength="25"
+                pattern="[A-Za-z0-9_]+" placeholder="Exemple : MkAnime" required>
+            </div>
+            <div class="form-group">
+              <label for="signup-email">Adresse e-mail</label>
+              <input id="signup-email" type="email" required>
+            </div>
+            <div class="form-group">
+              <label for="signup-password">Mot de passe</label>
+              <input id="signup-password" type="password" minlength="6" required>
+            </div>
+            <button class="btn" type="submit">Créer mon compte</button>
+          </form>
+        </div>
+
+        <div>
+          <h3>Déjà membre ?</h3>
+          <form id="login-form">
+            <div class="form-group">
+              <label for="login-email">Adresse e-mail</label>
+              <input id="login-email" type="email" required>
+            </div>
+            <div class="form-group">
+              <label for="login-password">Mot de passe</label>
+              <input id="login-password" type="password" required>
+            </div>
+            <button class="btn blue" type="submit">Me connecter</button>
+          </form>
+        </div>
+      </div>
+
+      <p id="auth-message" class="message hidden" role="status"></p>
+    </div>
+  </section>
+</div>
+
+<!-- ESPACE MEMBRE -->
+<section id="member-home" class="container hidden">
+
+  <div class="member-header">
+    <img id="member-avatar" class="avatar"
+      src="https://placehold.co/150x150/182544/ffffff?text=MK"
+      alt="Photo de profil">
+    <h1>Bienvenue sur MK Anime World !</h1>
+    <p id="member-name" class="muted"></p>
+    <p id="member-username" class="status"></p>
   </div>
+
+  <div class="member-nav">
+    <button class="btn secondary" onclick="showMemberTab('profile')">👤 Mon profil</button>
+    <button class="btn secondary" onclick="showMemberTab('posts')">📝 Publications</button>
+    <button class="btn secondary" onclick="showMemberTab('groups')">👥 Groupes</button>
+  </div>
+
+  <!-- PROFIL -->
+  <div id="profile-tab">
+    <div class="profile-layout">
+
+      <div class="card profile-preview">
+        <img id="preview-avatar" class="avatar"
+          src="https://placehold.co/150x150/182544/ffffff?text=MK"
+          alt="Aperçu de la photo">
+        <h2 id="preview-name">Mon profil</h2>
+        <p id="preview-username">@pseudo</p>
+        <p id="preview-bio">Bienvenue dans mon univers anime !</p>
+        <p><strong>Mes animes préférés</strong></p>
+        <p id="preview-anime">À compléter</p>
+      </div>
+
+      <div class="card">
+        <h2>Modifier mon profil</h2>
+        <form id="profile-form">
+
+          <div class="form-group">
+            <label for="profile-name">Nom affiché</label>
+            <input id="profile-name" type="text" maxlength="60" required>
+          </div>
+
+          <div class="form-group">
+            <label for="profile-username">Pseudo</label>
+            <input id="profile-username" type="text"
+              maxlength="25" pattern="[A-Za-z0-9_]+" required>
+          </div>
+
+          <div class="form-group">
+            <label for="profile-avatar">Lien de ta photo de profil</label>
+            <input id="profile-avatar" type="url"
+              placeholder="https://exemple.com/photo.jpg">
+          </div>
+
+          <div class="form-group">
+            <label for="profile-bio">Ma biographie</label>
+            <textarea id="profile-bio" maxlength="300"
+              placeholder="Présente-toi aux autres Otakus..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="profile-anime">Mes animes préférés</label>
+            <textarea id="profile-anime" maxlength="500"
+              placeholder="Exemple : Naruto, One Piece, Solo Leveling..."></textarea>
+          </div>
+
+          <button class="btn blue" type="submit">Enregistrer mon profil</button>
+        </form>
+        <p id="profile-message" class="message hidden" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLICATIONS -->
+  <div id="posts-tab" class="card hidden">
+    <h2>📝 Mes publications</h2>
+    <p class="muted">
+      Cet espace est réservé aux futures publications de la communauté.
+    </p>
+  </div>
+
+  <!-- GROUPES -->
+  <div id="groups-tab" class="card hidden">
+    <h2>👥 Mes groupes</h2>
+    <p class="muted">
+      Les groupes interactifs seront ajoutés dans une prochaine étape.
+    </p>
+  </div>
+
+  <div style="text-align:center;padding:30px">
+    <button id="logout-button" class="btn">Se déconnecter</button>
+  </div>
+
 </section>
-  </main>
 
-  <footer>
-    <div class="container">© <span id="year"></span> MK Anime World · Une communauté construite avec passion.</div>
-  </footer>
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
+</main>
 
-    const SUPABASE_URL = "https://zlqigoxochwajkauarmi.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_oUJ0G7sWAxJyM7DDV1Olsg_7KVTKeq4";
+<footer>
+  <div class="container">
+    © <span id="year"></span> MK Anime World · Une communauté construite avec passion.
+  </div>
+</footer>
 
-    const authMessage = document.getElementById("auth-message");
-    function showAuthMessage(text) {
-      if (authMessage) authMessage.textContent = text;
+<script type="module">
+
+import { createClient } from
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://zlqigoxochwajkauarmi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_oUJ0G7sWAxJyM7DDV1Olsg_7KVTKeq4";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+window.supabaseClient = supabase;
+
+const $ = (id) => document.getElementById(id);
+
+$("year").textContent = new Date().getFullYear();
+
+let currentUser = null;
+let currentProfile = null;
+
+function message(id, text) {
+  const element = $(id);
+  element.textContent = text;
+  element.classList.remove("hidden");
+}
+
+function hideMessage(id) {
+  $(id).classList.add("hidden");
+}
+
+function safeAvatar(url) {
+  if (typeof url !== "string") return "";
+  try {
+    const parsed = new URL(url);
+    return ["https:", "http:"].includes(parsed.protocol) ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function updateAvatar(url) {
+  const image = safeAvatar(url) ||
+    "https://placehold.co/150x150/182544/ffffff?text=MK";
+
+  $("member-avatar").src = image;
+  $("preview-avatar").src = image;
+}
+
+function showHome() {
+  $("home-page").classList.remove("hidden");
+  $("member-home").classList.add("hidden");
+}
+
+function showMember() {
+  $("home-page").classList.add("hidden");
+  $("member-home").classList.remove("hidden");
+  $("nav-login").classList.add("hidden");
+  $("nav-profile").classList.remove("hidden");
+}
+
+window.showHome = showHome;
+
+window.showMemberTab = function(tab) {
+  ["profile", "posts", "groups"].forEach(name => {
+    $(name + "-tab").classList.toggle("hidden", name !== tab);
+  });
+};
+
+async function loadProfile(user) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (data) {
+    currentProfile = data;
+  } else {
+    const initialProfile = {
+      id: user.id,
+      username: user.user_metadata?.username || "",
+      display_name: user.user_metadata?.display_name || "",
+      bio: "",
+      avatar_url: ""
+    };
+
+    const { data: created, error: createError } = await supabase
+      .from("profiles")
+      .upsert(initialProfile, { onConflict: "id" })
+      .select()
+      .single();
+
+    if (createError) throw createError;
+
+    currentProfile = created;
+  }
+
+  fillProfile();
+}
+
+function fillProfile() {
+  const profile = currentProfile;
+  if (!profile) return;
+
+  $("profile-name").value = profile.display_name || "";
+  $("profile-username").value = profile.username || "";
+  $("profile-avatar").value = profile.avatar_url || "";
+  $("profile-bio").value = profile.bio || "";
+  $("profile-anime").value = profile.favorite_anime || "";
+
+  $("member-name").textContent =
+    "Bienvenue " + (profile.display_name || currentUser.email);
+
+  $("member-username").textContent =
+    "@" + (profile.username || "membre");
+
+  $("preview-name").textContent =
+    profile.display_name || "Mon profil";
+
+  $("preview-username").textContent =
+    "@" + (profile.username || "pseudo");
+
+  $("preview-bio").textContent =
+    profile.bio || "Bienvenue dans mon univers anime !";
+
+  $("preview-anime").textContent =
+    profile.favorite_anime || "À compléter";
+
+  updateAvatar(profile.avatar_url);
+}
+
+async function enterMember(user) {
+  currentUser = user;
+  showMember();
+  window.showMemberTab("profile");
+
+  try {
+    await loadProfile(user);
+  } catch (error) {
+    message("profile-message",
+      "Erreur lors du chargement du profil : " + error.message);
+  }
+}
+
+// INSCRIPTION
+$("signup-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  hideMessage("auth-message");
+
+  const button = event.submitter;
+  button.disabled = true;
+
+  const displayName = $("signup-name").value.trim();
+  const username = $("signup-username").value.trim();
+  const email = $("signup-email").value.trim();
+  const password = $("signup-password").value;
+
+  try {
+    if (!/^[A-Za-z0-9_]{3,25}$/.test(username)) {
+      throw new Error("Le pseudo doit contenir 3 à 25 caractères : lettres, chiffres ou _.");
     }
 
-    import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
-      .then(({ createClient }) => {
-        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
-        window.supabaseClient = supabaseClient;
-
-        const signupForm = document.getElementById("signup-form");
-        const loginForm = document.getElementById("login-form");
-
-        if (signupForm) {
-          signupForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            showAuthMessage("Création du compte en cours...");
-
-            const displayName = document.getElementById("signup-name").value.trim();
-            const username = document.getElementById("signup-username").value.trim();
-            const email = document.getElementById("signup-email").value.trim();
-            const password = document.getElementById("signup-password").value;
-
-            try {
-              const { data, error } = await supabaseClient.auth.signUp({
-                email,
-                password,
-                options: {
-                  data: { display_name: displayName, username: username }
-                }
-              });
-              if (error) throw error;
-
-              if (data.session) {
-                showAuthMessage("Compte créé ! Bienvenue sur MK Anime World.");
-              } else {
-                showAuthMessage("Compte créé. Vérifie tes e-mails pour confirmer ton adresse avant de te connecter.");
-              }
-            } catch (error) {
-              showAuthMessage("Inscription impossible : " + error.message);
-            }
-          });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          display_name: displayName,
+          username: username
         }
+      }
+    });
 
-        if (loginForm) {
-          loginForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            showAuthMessage("Connexion en cours...");
+    if (error) throw error;
 
-            const email = document.getElementById("login-email").value.trim();
-            const password = document.getElementById("login-password").value;
+    if (data.session && data.user) {
+      await enterMember(data.user);
+      message("profile-message", "Bienvenue sur MK Anime World !");
+    } else {
+      message("auth-message",
+        "Compte créé ! Consulte tes e-mails pour confirmer ton adresse, puis connecte-toi.");
+    }
 
-            try {
-              const { error } = await supabaseClient.auth.signInWithPassword({ email, const { data: { user } } = await supabaseClient.auth.getUser();
+    $("signup-form").reset();
 
-document.getElementById("rejoindre").style.display = "none";
-document.getElementById("member-home").style.display = "block";
+  } catch (error) {
+    message("auth-message", "Inscription impossible : " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
 
-document.getElementById("member-name").textContent =
-  "Bienvenue " + (user.user_metadata?.display_name || user.email);
-            } catch (error) {
-              showAuthMessage("Connexion impossible : " + error.message);
-            }
-          });
-        }
+// CONNEXION
+$("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  hideMessage("auth-message");
 
-        console.log("MK ANIME WORLD connecté à Supabase !");
-      })
-      .catch((error) => {
-        console.error("Erreur Supabase :", error);
-        showAuthMessage("Impossible de charger le service de connexion. Vérifie ta connexion Internet puis recharge la page.");
-      });
-  </script>
+  const button = event.submitter;
+  button.disabled = true;
+
+  const email = $("login-email").value.trim();
+  const password = $("login-password").value;
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await enterMember(data.user);
+    $("login-form").reset();
+
+  } catch (error) {
+    message("auth-message", "Connexion impossible : " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// APERÇU DU PROFIL
+["profile-name", "profile-username", "profile-bio",
+ "profile-anime", "profile-avatar"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    $("preview-name").textContent =
+      $("profile-name").value || "Mon profil";
+
+    $("preview-username").textContent =
+      "@" + ($("profile-username").value || "pseudo");
+
+    $("preview-bio").textContent =
+      $("profile-bio").value || "Bienvenue dans mon univers anime !";
+
+    $("preview-anime").textContent =
+      $("profile-anime").value || "À compléter";
+
+    updateAvatar($("profile-avatar").value);
+  });
+});
+
+// ENREGISTREMENT DU PROFIL
+$("profile-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  hideMessage("profile-message");
+
+  if (!currentUser) {
+    message("profile-message", "Connecte-toi pour modifier ton profil.");
+    return;
+  }
+
+  const button = event.submitter;
+  button.disabled = true;
+
+  const username = $("profile-username").value.trim();
+  const avatar = $("profile-avatar").value.trim();
+
+  try {
+    if (!/^[A-Za-z0-9_]{3,25}$/.test(username)) {
+      throw new Error("Le pseudo doit contenir 3 à 25 caractères : lettres, chiffres ou _.");
+    }
+
+    if (avatar && !safeAvatar(avatar)) {
+      throw new Error("Le lien de la photo doit être une adresse HTTP ou HTTPS valide.");
+    }
+
+    const updatedProfile = {
+      id: currentUser.id,
+      display_name: $("profile-name").value.trim(),
+      username: username,
+      avatar_url: avatar,
+      bio: $("profile-bio").value.trim(),
+      favorite_anime: $("profile-anime").value.trim()
+    };
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .upsert(updatedProfile, { onConflict: "id" })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    currentProfile = data;
+    fillProfile();
+
+    message("profile-message", "Ton profil a été enregistré avec succès !");
+
+  } catch (error) {
+    if (error.code === "23505") {
+      message("profile-message", "Ce pseudo est déjà utilisé. Choisis-en un autre.");
+    } else {
+      message("profile-message", "Enregistrement impossible : " + error.message);
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// DÉCONNEXION
+$("logout-button").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    message("profile-message", "Déconnexion impossible : " + error.message);
+    return;
+  }
+
+  currentUser = null;
+  currentProfile = null;
+
+  $("nav-login").classList.remove("hidden");
+  $("nav-profile").classList.add("hidden");
+
+  showHome();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// RESTAURATION DE LA SESSION
+const { data: sessionData, error: sessionError } =
+  await supabase.auth.getSession();
+
+if (sessionError) {
+  message("auth-message", "Impossible de vérifier la session : " + sessionError.message);
+} else if (sessionData.session) {
+  await enterMember(sessionData.session.user);
+}
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    currentProfile = null;
+    $("nav-login").classList.remove("hidden");
+    $("nav-profile").classList.add("hidden");
+    showHome();
+  }
+});
+
+console.log("MK Anime World : Supabase initialisé.");
+
+</script>
 </body>
 </html>

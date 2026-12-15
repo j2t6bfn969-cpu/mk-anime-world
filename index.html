@@ -1,6 +1,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,19 +9,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="MK Anime World : une communauté pour les passionnés d'anime et de manga.">
 <title>MK Anime World</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
+
 <style>
-:root{--navy:#101a35;--blue:#2457c5;--red:#e63946;--bg:#f3f5fa;--white:#fff;--muted:#68738a}
+:root {
+ --navy:#101a35;
+ --blue:#2457c5;
+ --red:#e63946;
+ --bg:#f3f5fa;
+ --white:#fff;
+ --muted:#68738a;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#172033}
 header{background:var(--navy);color:white;padding:18px 15px;position:sticky;top:0;z-index:5}
 header .wrap{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-size:22px;font-weight:800}.brand span{color:#ff5964}
+.brand{font-size:22px;font-weight:800}
+.brand span{color:#ff5964}
 main{max-width:980px;margin:20px auto;padding:0 12px}
 .panel{background:white;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #101a3510}
-h2{font-size:20px;margin:0 0 14px}h3{margin:0 0 8px}
+h2{font-size:20px;margin:0 0 14px}
+h3{margin:0 0 8px}
 input,textarea,button,select{font:inherit}
 input,textarea,select{width:100%;padding:12px;border:1px solid #d8deea;border-radius:10px;margin:6px 0 12px;background:white}
+input[type=file]{padding:10px;background:#f8f9fc}
 textarea{min-height:82px;resize:vertical}
 button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer;margin:3px}
 button.secondary{background:#e9eefb;color:var(--navy)}
@@ -37,16 +51,20 @@ nav button{flex:1;min-width:105px}
 .post video{width:100%}
 .meta{font-size:12px;color:var(--muted);margin-bottom:8px;overflow-wrap:anywhere}
 .pill{display:inline-block;background:#edf1fb;color:#263e79;border-radius:30px;padding:5px 9px;font-size:12px}
-#status{padding:10px;border-radius:10px;background:#fff4db;color:#684500;margin:10px 0;display:none}
+#status{padding:10px;border-radius:10px;background:#fff4db;color:#684500;margin:10px 0;display:none;overflow-wrap:anywhere}
 #groupChatList{background:#f5f7fc;border-radius:12px;padding:10px;max-height:350px;overflow-y:auto}
 .chat-message{background:white;border:1px solid #e6eaf1;border-radius:12px;padding:10px;margin:8px 0}
 .chat-message.mine{border-color:#b9cafa;background:#eef3ff}
 .chat-message .meta{margin-bottom:5px}
 .group-member{display:inline-block;background:#edf1fb;border-radius:20px;padding:7px 10px;margin:4px;font-size:13px}
 footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
-@media(min-width:700px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+label{display:block;font-size:14px;font-weight:700;margin-top:8px}
+@media(min-width:700px){
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -91,9 +109,14 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 <section id="feedTab" class="tab panel">
  <h2>Fil d'actualité</h2>
  <textarea id="postContent" placeholder="Partage une pensée sur un anime..."></textarea>
- <input id="postImage" type="url" placeholder="Lien d'image (URL facultative)">
- <input id="postVideo" type="url" placeholder="Lien de vidéo (URL facultative)">
- <p class="muted">Les médias se publient avec un lien URL pour le moment.</p>
+
+ <label>Choisir une photo</label>
+ <input id="postImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+
+ <label>Choisir une vidéo</label>
+ <input id="postVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+
+ <p class="muted">Tu peux publier du texte, une photo ou une vidéo depuis ton appareil. Maximum 100 Mo par fichier.</p>
  <button id="publishBtn">Publier</button>
  <div id="feedList"></div>
 </section>
@@ -140,8 +163,14 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
   <hr>
   <h3>Publications du groupe</h3>
   <textarea id="groupPostContent" placeholder="Partage quelque chose avec le groupe..."></textarea>
-  <input id="groupPostImage" type="url" placeholder="Lien d'image (facultatif)">
-  <input id="groupPostVideo" type="url" placeholder="Lien de vidéo (facultatif)">
+
+  <label>Choisir une photo</label>
+  <input id="groupPostImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+
+  <label>Choisir une vidéo</label>
+  <input id="groupPostVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+
+  <p class="muted">Photo ou vidéo depuis ton appareil. Maximum 100 Mo par fichier.</p>
   <button id="publishGroupPostBtn">Publier dans le groupe</button>
   <div id="groupPostsList"></div>
  </section>
@@ -165,6 +194,9 @@ const SUPABASE_URL="https://zlqigoxochwajkauarmi.supabase.co";
 const SUPABASE_KEY="sb_publishable_oUJ0G7sWAxJyM7DDV1Olsg_7KVTKeq4";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+const MEDIA_BUCKET="mk-media";
+const MAX_MEDIA_SIZE=100*1024*1024;
+
 let currentUser=null;
 let memberCache=[];
 let activeGroup=null;
@@ -184,6 +216,79 @@ function esc(value=""){
  return String(value).replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
+}
+
+/* ENVOI DES PHOTOS ET VIDÉOS */
+
+async function uploadMediaFile(file){
+ if(!file)return null;
+
+ const allowedTypes=[
+  "image/jpeg","image/png","image/webp","image/gif",
+  "video/mp4","video/webm","video/quicktime"
+ ];
+
+ if(!allowedTypes.includes(file.type)){
+  throw new Error("Format non accepté. Utilise JPG, PNG, WEBP, GIF, MP4, WEBM ou MOV.");
+ }
+
+ if(file.size>MAX_MEDIA_SIZE){
+  throw new Error("Le fichier dépasse la limite de 100 Mo.");
+ }
+
+ if(typeof tus==="undefined"){
+  throw new Error("Le système d'envoi n'est pas chargé. Actualise la page.");
+ }
+
+ const {data:{session}}=await db.auth.getSession();
+ if(!session||!currentUser)throw new Error("Tu dois être connecté.");
+
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const unique=window.crypto?.randomUUID?.()||
+  (Date.now()+"-"+Math.random().toString(36).slice(2));
+ const path=currentUser.id+"/"+unique+"-"+safeName;
+
+ status("Préparation de l'envoi du fichier...");
+
+ return new Promise((resolve,reject)=>{
+  const upload=new tus.Upload(file,{
+   endpoint:"https://zlqigoxochwajkauarmi.storage.supabase.co/storage/v1/upload/resumable",
+   retryDelays:[0,3000,5000,10000,20000],
+   headers:{
+    authorization:"Bearer "+session.access_token,
+    apikey:SUPABASE_KEY
+   },
+   uploadDataDuringCreation:true,
+   removeFingerprintOnSuccess:true,
+   chunkSize:6*1024*1024,
+   metadata:{
+    bucketName:MEDIA_BUCKET,
+    objectName:path,
+    contentType:file.type,
+    cacheControl:"3600"
+   },
+   onError(error){
+    reject(error);
+   },
+   onProgress(bytesUploaded,bytesTotal){
+    const percent=Math.round(bytesUploaded/bytesTotal*100);
+    status("Envoi du fichier : "+percent+" %");
+   },
+   onSuccess(){
+    const {data}=db.storage.from(MEDIA_BUCKET).getPublicUrl(path);
+    resolve(data.publicUrl);
+   }
+  });
+
+  upload.findPreviousUploads()
+   .then(previousUploads=>{
+    if(previousUploads.length){
+     upload.resumeFromPreviousUpload(previousUploads[0]);
+    }
+    upload.start();
+   })
+   .catch(reject);
+ });
 }
 
 function showTab(name){
@@ -311,18 +416,46 @@ async function loadFeed(){
  `).join("")||"<p class='muted'>Aucune publication pour le moment. Lance la conversation !</p>";
 }
 
+/* PUBLICATION DANS LE FIL */
+
 $("publishBtn").onclick=async()=>{
- const content=$("postContent").value.trim();
- const image_url=$("postImage").value.trim()||null;
- const video_url=$("postVideo").value.trim()||null;
- if(!content&&!image_url&&!video_url)return status("Ajoute un texte, une image ou une vidéo.",true);
- const {error}=await db.from("posts").insert({user_id:currentUser.id,content,image_url,video_url});
- if(error)return status("Publication impossible : "+error.message,true);
- $("postContent").value="";
- $("postImage").value="";
- $("postVideo").value="";
- status("Publication ajoutée.");
- loadFeed();
+ try{
+  const content=$("postContent").value.trim();
+  const imageFile=$("postImageFile").files[0];
+  const videoFile=$("postVideoFile").files[0];
+
+  if(!content&&!imageFile&&!videoFile)
+   return status("Ajoute un texte, une photo ou une vidéo.",true);
+
+  if(imageFile&&videoFile)
+   return status("Choisis une photo OU une vidéo par publication.",true);
+
+  let image_url=null;
+  let video_url=null;
+
+  if(imageFile)image_url=await uploadMediaFile(imageFile);
+  if(videoFile)video_url=await uploadMediaFile(videoFile);
+
+  status("Enregistrement de la publication...");
+
+  const {error}=await db.from("posts").insert({
+   user_id:currentUser.id,
+   content,
+   image_url,
+   video_url
+  });
+
+  if(error)throw error;
+
+  $("postContent").value="";
+  $("postImageFile").value="";
+  $("postVideoFile").value="";
+  status("Publication ajoutée !");
+  await loadFeed();
+
+ }catch(error){
+  status("Publication impossible : "+error.message,true);
+ }
 };
 
 window.deletePost=async id=>{
@@ -577,27 +710,49 @@ async function loadGroupPosts(){
  `).join("")||"<p class='muted'>Aucune publication dans ce groupe pour le moment.</p>";
 }
 
+/* PUBLICATION DANS UN GROUPE */
+
 $("publishGroupPostBtn").onclick=async()=>{
- if(!activeGroup)return;
- const content=$("groupPostContent").value.trim();
- const image_url=$("groupPostImage").value.trim()||null;
- const video_url=$("groupPostVideo").value.trim()||null;
- if(!content&&!image_url&&!video_url)return status("Ajoute un texte, une image ou une vidéo.",true);
+ try{
+  if(!activeGroup)return;
 
- const {error}=await db.from("group_posts").insert({
-  group_id:activeGroup.id,
-  user_id:currentUser.id,
-  content,
-  image_url,
-  video_url
- });
- if(error)return status("Publication non envoyée : "+error.message,true);
+  const content=$("groupPostContent").value.trim();
+  const imageFile=$("groupPostImageFile").files[0];
+  const videoFile=$("groupPostVideoFile").files[0];
 
- $("groupPostContent").value="";
- $("groupPostImage").value="";
- $("groupPostVideo").value="";
- status("Publication ajoutée au groupe.");
- await loadGroupPosts();
+  if(!content&&!imageFile&&!videoFile)
+   return status("Ajoute un texte, une photo ou une vidéo.",true);
+
+  if(imageFile&&videoFile)
+   return status("Choisis une photo OU une vidéo par publication.",true);
+
+  let image_url=null;
+  let video_url=null;
+
+  if(imageFile)image_url=await uploadMediaFile(imageFile);
+  if(videoFile)video_url=await uploadMediaFile(videoFile);
+
+  status("Enregistrement de la publication...");
+
+  const {error}=await db.from("group_posts").insert({
+   group_id:activeGroup.id,
+   user_id:currentUser.id,
+   content,
+   image_url,
+   video_url
+  });
+
+  if(error)throw error;
+
+  $("groupPostContent").value="";
+  $("groupPostImageFile").value="";
+  $("groupPostVideoFile").value="";
+  status("Publication ajoutée au groupe !");
+  await loadGroupPosts();
+
+ }catch(error){
+  status("Publication non envoyée : "+error.message,true);
+ }
 };
 
 window.loadGroupPostComments=async postId=>{
@@ -646,6 +801,7 @@ window.deleteGroupPost=async postId=>{
  loadGroupPosts();
 };
 
+/* MISE À JOUR EN DIRECT DES GROUPES */
 
 function startGroupRealtime(groupId){
  if(groupRealtimeChannel){
@@ -666,7 +822,7 @@ function startGroupRealtime(groupId){
    table:"group_posts",
    filter:"group_id=eq."+groupId
   },()=>loadGroupPosts())
-  .subscribe((state)=>{
+  .subscribe(state=>{
    if(state==="CHANNEL_ERROR"){
     status("La mise à jour en direct rencontre un problème. Tu peux toujours actualiser la page.",true);
    }
@@ -680,7 +836,6 @@ function closeGroupRealtime(){
  }
  activeGroup=null;
 }
-
 
 /* MESSAGES PRIVÉS */
 

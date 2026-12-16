@@ -1,0 +1,1464 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MK Anime World : une communauté pour les passionnés d'anime et de manga.">
+<title>MK Anime World</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
+
+<style>
+:root{--navy:#101a35;--blue:#2457c5;--red:#e63946;--bg:#f3f5fa;--white:#fff;--muted:#68738a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#172033}
+header{background:var(--navy);color:white;padding:14px 15px;position:sticky;top:0;z-index:5}
+header .wrap{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800}
+.brand span{color:#ff5964}
+main{max-width:980px;margin:20px auto;padding:0 12px}
+.panel{background:white;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #101a3510}
+h2{font-size:20px;margin:0 0 14px}
+h3{margin:0 0 8px}
+input,textarea,button,select{font:inherit}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d8deea;border-radius:10px;margin:6px 0 12px;background:white}
+input[type=file]{padding:10px;background:#f8f9fc}
+textarea{min-height:82px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer;margin:3px}
+button.secondary{background:#e9eefb;color:var(--navy)}
+button.danger{background:#b42332}
+button:disabled{opacity:.55}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+nav button{flex:1;min-width:105px}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.post,.item{border:1px solid #e6eaf1;border-radius:13px;padding:14px;margin:12px 0}
+.post img,.post video{max-width:100%;border-radius:10px;margin-top:8px}
+.post video{width:100%}
+.meta{font-size:12px;color:var(--muted);margin-bottom:8px;overflow-wrap:anywhere}
+.pill{display:inline-block;background:#edf1fb;color:#263e79;border-radius:30px;padding:5px 9px;font-size:12px}
+#status{padding:10px;border-radius:10px;background:#fff4db;color:#684500;margin:10px 0;display:none;overflow-wrap:anywhere}
+#groupChatList{background:#f5f7fc;border-radius:12px;padding:10px;max-height:350px;overflow-y:auto}
+.chat-message{background:white;border:1px solid #e6eaf1;border-radius:12px;padding:10px;margin:8px 0}
+.chat-message.mine{border-color:#b9cafa;background:#eef3ff}
+.chat-message .meta{margin-bottom:5px}
+.group-member{display:inline-flex;align-items:center;gap:7px;background:#edf1fb;border-radius:20px;padding:6px 10px;margin:4px;font-size:13px;cursor:pointer}
+.group-member img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+label{display:block;font-size:14px;font-weight:700;margin-top:8px}
+.profile-avatar{width:120px;height:120px;object-fit:cover;border-radius:50%;border:3px solid #e6eaf1;margin:10px 0}
+.account-identity{display:flex;align-items:center;gap:10px;font-weight:700;max-width:55%;overflow-wrap:anywhere}
+.account-identity img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid white;background:#e9eefb}
+.account-identity span{max-width:180px;overflow-wrap:anywhere}
+.member-card{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.member-card img,.author-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#e9eefb}
+.member-card .member-info{flex:1;min-width:0}
+.member-card strong{display:block;margin-bottom:5px}
+.author-line{display:flex;align-items:center;gap:9px;margin-bottom:10px;cursor:pointer}
+.author-line img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#e9eefb;flex-shrink:0}
+.author-line .author-name{font-weight:700;font-size:14px}
+.author-line .author-date{font-size:11px;color:var(--muted);margin-top:3px}
+.profile-details{display:flex;align-items:flex-start;gap:15px;flex-wrap:wrap}
+.profile-cover{width:100%;height:150px;object-fit:cover;border-radius:14px;background:linear-gradient(120deg,#18264b,#416bd0);margin-bottom:14px}
+.profile-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.profile-hero img{width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid white;box-shadow:0 2px 10px #101a3520}
+.profile-stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.profile-stat{background:#edf2ff;border-radius:10px;padding:9px 12px;text-align:center;min-width:82px}
+.profile-stat strong{display:block;font-size:18px;color:#2457c5}
+.friend-actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.friend-row{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #e6eaf1;border-radius:11px;margin:7px 0}
+.friend-row img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.friend-row .friend-info{flex:1;min-width:0}
+.profile-post{border:1px solid #e6eaf1;border-radius:12px;padding:11px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-details img{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#e9eefb}
+.profile-modal{position:fixed;inset:0;background:#071126b8;z-index:20;display:flex;align-items:center;justify-content:center;padding:15px}
+.profile-modal-card{background:white;border-radius:18px;padding:20px;width:100%;max-width:450px;max-height:85vh;overflow:auto}
+.comment-author{display:flex;align-items:center;gap:8px;margin-bottom:5px;cursor:pointer}
+.comment-author img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#e9eefb}
+.comment-author strong{font-size:13px}
+@media(min-width:700px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+.reaction-zone{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0}
+.reaction-title{font-size:12px;color:var(--muted);margin-right:2px}
+.reaction-btn{background:#f0f3fa;color:#172033;border:1px solid #e1e6f0;border-radius:22px;padding:7px 10px;font-size:14px;margin:0;min-width:48px}
+.reaction-btn.active{background:#dce7ff;border:1px solid var(--blue);color:#173b91}
+.reaction-btn span{font-size:12px;margin-left:4px}
+.notification-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#e63946;color:white;font-size:12px;margin-left:4px}
+.notification-item{border:1px solid #e6eaf1;border-radius:12px;padding:12px;margin:9px 0;background:#fff}
+.notification-item.unread{border-color:#9bb6f3;background:#f2f6ff}
+.notification-item .notification-date{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* MESSAGERIE PRIVÉE */
+.messenger-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.messenger-heading h2{margin-bottom:3px}
+.new-message-panel{padding:12px;background:#f5f7fc;border:1px solid #e6eaf1;border-radius:13px;margin-bottom:12px}
+.messenger-layout{display:grid;grid-template-columns:minmax(230px,34%) minmax(0,1fr);min-height:510px;border:1px solid #e3e8f1;border-radius:15px;overflow:hidden;background:#fff}
+.conversation-sidebar{border-right:1px solid #e3e8f1;padding:10px;min-width:0}
+.conversation-sidebar input{margin:0 0 8px}
+.conversation-card{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:12px;background:#fff;color:#172033;text-align:left;margin:3px 0;cursor:pointer}
+.conversation-card:hover,.conversation-card.active{background:#edf3ff}
+.conversation-card img,.conversation-topbar img{width:46px;height:46px;object-fit:cover;border-radius:50%;flex-shrink:0;background:#e9eefb}
+.conversation-card-info{min-width:0;flex:1}
+.conversation-card-line{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.conversation-card-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conversation-preview{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.conversation-time{font-size:10px;color:var(--muted);white-space:nowrap;font-weight:400}
+.conversation-view{min-width:0;display:flex;flex-direction:column;min-height:510px}
+.conversation-empty{margin:auto;text-align:center;padding:25px}
+.conversation-empty-icon{font-size:42px;color:#9aa9c4;margin-bottom:12px}
+.active-conversation{display:flex;flex-direction:column;flex:1;min-height:510px;min-width:0}
+.conversation-topbar{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #e8ecf3}
+.conversation-topbar .muted{margin-top:3px}
+.back-conversations{display:none}
+.messages-thread{flex:1;min-height:300px;max-height:440px;overflow-y:auto;padding:14px;background:#f8faff}
+.private-message{display:flex;margin:8px 0;align-items:flex-end;gap:7px}
+.private-message.mine{justify-content:flex-end}
+.private-bubble{max-width:min(78%,430px);padding:10px 13px;border-radius:16px;background:#fff;border:1px solid #e4e9f2;overflow-wrap:anywhere;white-space:pre-wrap}
+.private-message.mine .private-bubble{background:#2457c5;color:#fff;border-color:#2457c5;border-bottom-right-radius:5px}
+.private-message:not(.mine) .private-bubble{border-bottom-left-radius:5px}
+.private-message-time{font-size:10px;opacity:.7;margin-top:5px;text-align:right}
+.message-composer{display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid #e8ecf3;background:#fff}
+.message-composer textarea{flex:1;min-height:44px;max-height:120px;resize:vertical;margin:0;border-radius:22px;padding:12px 15px}
+.message-composer button{min-height:44px;margin:0;border-radius:22px}
+@media(max-width:650px){
+ .messenger-layout{display:block;min-height:520px}
+ .conversation-sidebar{border-right:0;min-height:500px}
+ .conversation-view{display:none;min-height:520px}
+ .messenger-layout.show-conversation .conversation-sidebar{display:none}
+ .messenger-layout.show-conversation .conversation-view{display:flex}
+ .active-conversation{min-height:520px}
+ .messages-thread{max-height:none;min-height:340px}
+ .back-conversations{display:inline-block}
+}
+
+</style>
+</head>
+
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand">MK <span>ANIME</span> WORLD</div>
+  <div id="accountIdentity" class="account-identity hidden">
+   <img id="accountAvatar" src="" alt="Photo de profil">
+   <span id="accountPseudo">Membre</span>
+  </div>
+ </div>
+</header>
+
+<main>
+<div id="status" role="status"></div>
+
+<section id="authPanel" class="panel">
+ <h2>Bienvenue sur MK Anime World</h2>
+ <p class="muted">Connecte-toi ou crée ton compte pour rejoindre la communauté.</p>
+ <div class="cols">
+  <div>
+   <h3>Connexion</h3>
+   <input id="loginEmail" type="email" placeholder="Adresse e-mail">
+   <input id="loginPassword" type="password" placeholder="Mot de passe">
+   <button id="loginBtn">Se connecter</button>
+  </div>
+  <div>
+   <h3>Créer un compte</h3>
+   <input id="signupEmail" type="email" placeholder="Adresse e-mail">
+   <input id="signupPassword" type="password" placeholder="Mot de passe (6 caractères minimum)">
+   <button id="signupBtn">Créer mon compte</button>
+  </div>
+ </div>
+</section>
+
+<div id="app" class="hidden">
+<nav>
+ <button data-tab="feed">Fil d'actualité</button>
+ <button data-tab="profile">Mon profil</button>
+ <button data-tab="members">Membres</button>
+ <button data-tab="groups">Groupes</button>
+ <button data-tab="messages">Messages</button>
+ <button data-tab="notifications" id="notificationsNavBtn">🔔 Notifications <span id="notificationBadge" class="notification-badge hidden">0</span></button>
+ <button id="logoutBtn" class="danger">Déconnexion</button>
+</nav>
+
+<section id="feedTab" class="tab panel">
+ <h2>Fil d'actualité</h2>
+ <textarea id="postContent" placeholder="Partage une pensée sur un anime..."></textarea>
+ <label>Choisir une photo</label>
+ <input id="postImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+ <label>Choisir une vidéo</label>
+ <input id="postVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+ <p class="muted">Tu peux publier du texte, une photo ou une vidéo depuis ton appareil. Maximum 100 Mo par fichier.</p>
+ <button id="publishBtn">Publier</button>
+ <div id="feedList"></div>
+</section>
+
+<section id="profileTab" class="tab panel hidden">
+ <h2>Mon profil</h2>
+ <input id="profileUsername" placeholder="Nom d'utilisateur">
+ <input id="profileDisplay" placeholder="Nom affiché">
+ <label>Choisir une photo de profil</label>
+ <input id="profileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+ <img id="profileAvatarPreview" class="profile-avatar hidden" alt="Aperçu de la photo de profil">
+ <input id="profileAvatar" type="url" placeholder="Ou lien de photo de profil (URL)">
+ <label>Choisir une photo de couverture</label>
+ <input id="profileCoverFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+ <img id="profileCoverPreview" class="profile-cover hidden" alt="Aperçu de la couverture">
+ <input id="profileCover" type="url" placeholder="Ou lien de photo de couverture (URL)">
+ <textarea id="profileBio" placeholder="Ta présentation"></textarea>
+ <label for="profileFavorite">Tes animes préférés (sépare les titres par des virgules)</label>
+ <input id="profileFavorite" placeholder="Ex. Naruto, One Piece, Solo Leveling">
+ <button id="saveProfileBtn">Enregistrer mon profil</button>
+ <hr>
+ <h3>Mes amis</h3>
+ <div id="myFriendsList"><p class="muted">Chargement des amis...</p></div>
+</section>
+
+<section id="membersTab" class="tab panel hidden">
+ <h2>Les membres</h2>
+ <input id="memberSearch" placeholder="Rechercher un membre">
+ <button id="searchMembersBtn">Rechercher</button>
+ <div id="membersList"></div>
+</section>
+
+<section id="groupsTab" class="tab panel hidden">
+ <h2>Groupes anime</h2>
+ <input id="groupName" placeholder="Nom du groupe">
+ <textarea id="groupDescription" placeholder="Description du groupe"></textarea>
+ <button id="createGroupBtn">Créer un groupe</button>
+ <div id="groupsList"></div>
+ <section id="groupRoom" class="panel hidden">
+  <button class="secondary" id="backToGroupsBtn">← Retour aux groupes</button>
+  <h2 id="groupRoomTitle">Groupe</h2>
+  <p id="groupRoomDescription" class="muted"></p>
+  <h3>Membres du groupe</h3>
+  <div id="groupMembersList"></div>
+  <hr>
+  <h3>Discussion du groupe</h3>
+  <p class="muted">Les messages sont visibles par les membres de ce groupe.</p>
+  <div id="groupChatList"></div>
+  <textarea id="groupMessageInput" placeholder="Écris un message au groupe..."></textarea>
+  <button id="sendGroupMessageBtn">Envoyer le message</button>
+  <hr>
+  <h3>Publications du groupe</h3>
+  <textarea id="groupPostContent" placeholder="Partage quelque chose avec le groupe..."></textarea>
+  <label>Choisir une photo</label>
+  <input id="groupPostImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+  <label>Choisir une vidéo</label>
+  <input id="groupPostVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+  <p class="muted">Photo ou vidéo depuis ton appareil. Maximum 100 Mo par fichier.</p>
+  <button id="publishGroupPostBtn">Publier dans le groupe</button>
+  <div id="groupPostsList"></div>
+ </section>
+</section>
+
+<section id="messagesTab" class="tab panel hidden">
+ <div class="messenger-heading">
+  <div><h2>Messages</h2><p class="muted">Tes conversations privées</p></div>
+  <button id="newMessageBtn" type="button">＋ Nouveau</button>
+ </div>
+ <div id="newMessagePanel" class="new-message-panel hidden">
+  <label for="messageRecipient">Commencer une conversation</label>
+  <select id="messageRecipient"><option value="">Choisir un membre</option></select>
+  <button id="startConversationBtn" type="button">Ouvrir la discussion</button>
+ </div>
+ <div id="messengerLayout" class="messenger-layout">
+  <aside id="conversationSidebar" class="conversation-sidebar">
+   <input id="conversationSearch" type="search" placeholder="Rechercher une discussion…" aria-label="Rechercher une discussion">
+   <div id="conversationList"><p class="muted">Chargement des discussions…</p></div>
+  </aside>
+  <section id="conversationView" class="conversation-view">
+   <div id="conversationEmpty" class="conversation-empty">
+    <div class="conversation-empty-icon">✉</div>
+    <strong>Bienvenue dans tes messages</strong>
+    <p class="muted">Choisis une personne pour ouvrir la conversation.</p>
+   </div>
+   <div id="activeConversation" class="active-conversation hidden">
+    <div class="conversation-topbar">
+     <button id="backToConversationsBtn" class="secondary back-conversations" type="button">←</button>
+     <img id="conversationAvatar" src="" alt="Photo de profil">
+     <div><strong id="conversationName">Membre</strong><div class="muted">Conversation privée</div></div>
+    </div>
+    <div id="messagesList" class="messages-thread" aria-live="polite"></div>
+    <form id="messageComposer" class="message-composer">
+     <textarea id="messageContent" rows="1" placeholder="Écris ton message…" aria-label="Écris ton message"></textarea>
+     <button id="sendMessageBtn" type="submit">Envoyer</button>
+    </form>
+   </div>
+  </section>
+ </div>
+</section>
+
+<section id="notificationsTab" class="tab panel hidden">
+ <div class="row" style="align-items:center">
+  <h2 style="flex:1">Notifications</h2>
+  <button class="secondary" id="markAllNotificationsReadBtn">Tout marquer comme lu</button>
+ </div>
+ <div id="notificationsList"></div>
+</section>
+</div>
+</main>
+
+<div id="profileModal" class="profile-modal hidden" onclick="if(event.target===this)closeMemberProfile()">
+ <div class="profile-modal-card">
+  <button class="secondary" onclick="closeMemberProfile()">← Fermer</button>
+  <div id="memberProfileContent"></div>
+ </div>
+</div>
+
+<footer>MK Anime World · Communauté des passionnés d'anime et de manga</footer>
+
+<script>
+const SUPABASE_URL="https://zlqigoxochwajkauarmi.supabase.co";
+const SUPABASE_KEY="sb_publishable_oUJ0G7sWAxJyM7DDV1Olsg_7KVTKeq4";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const MEDIA_BUCKET="mk-media";
+const MAX_MEDIA_SIZE=100*1024*1024;
+
+let currentUser=null;
+let currentProfile=null;
+let memberCache=[];
+let activeGroup=null;
+let groupRealtimeChannel=null;
+let notificationRealtimeChannel=null;
+let messageRealtimeChannel=null;
+let activeConversationUserId=null;
+let conversationProfiles={};
+let conversationRows=[];
+
+const $=id=>document.getElementById(id);
+const DEFAULT_AVATAR="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#e9eefb"/><circle cx="60" cy="43" r="22" fill="#8a9abc"/><path d="M18 116c2-27 18-42 42-42s40 15 42 42" fill="#8a9abc"/></svg>');
+
+function avatar(url){return url||DEFAULT_AVATAR;}
+function memberName(p){return p?.username||p?.display_name||"Membre";}
+function status(message,error=false){
+ const el=$("status");
+ el.textContent=message;
+ el.style.display="block";
+ el.style.background=error?"#ffe7e7":"#fff4db";
+ el.style.color=error?"#8c1d2c":"#684500";
+}
+function esc(value=""){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function profileButton(id){
+ return `onclick="openMemberProfile('${esc(id)}')"`;
+}
+
+/* ENVOI DES PHOTOS DE PROFIL ET DE COUVERTURE
+   Utilise l'envoi standard Supabase pour éviter l'erreur TUS sur certains mobiles. */
+async function uploadProfileImageFile(file,kind){
+ if(!file)return null;
+ const allowedTypes=["image/jpeg","image/png","image/webp","image/gif"];
+ if(!allowedTypes.includes(file.type))throw new Error("Format non accepté. Choisis JPG, PNG, WEBP ou GIF.");
+ // L'envoi standard Supabase est recommandé pour les fichiers de moins de 6 Mo.
+ if(file.size>6*1024*1024)throw new Error("Cette image dépasse 6 Mo. Choisis une image plus légère pour l'envoyer depuis ton téléphone.");
+ if(!currentUser)throw new Error("Tu dois être connecté.");
+ const safeName=(file.name||kind+".jpg").replace(/[^a-zA-Z0-9._-]/g,"_");
+ const unique=window.crypto?.randomUUID?.()||(Date.now()+"-"+Math.random().toString(36).slice(2));
+ const path=currentUser.id+"/profile-"+kind+"-"+unique+"-"+safeName;
+ status("Envoi de la photo de "+(kind==="avatar"?"profil":"couverture")+"...");
+ const {error}=await db.storage.from(MEDIA_BUCKET).upload(path,file,{
+  cacheControl:"3600",
+  contentType:file.type,
+  upsert:false
+ });
+ if(error)throw error;
+ const {data}=db.storage.from(MEDIA_BUCKET).getPublicUrl(path);
+ if(!data?.publicUrl)throw new Error("Supabase n'a pas retourné l'adresse de la photo.");
+ return data.publicUrl;
+}
+
+/* ENVOI DES PHOTOS ET VIDÉOS DES PUBLICATIONS (TUS conservé pour les gros fichiers) */
+async function uploadMediaFile(file){
+ if(!file)return null;
+ const allowedTypes=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+ if(!allowedTypes.includes(file.type))throw new Error("Format non accepté. Utilise JPG, PNG, WEBP, GIF, MP4, WEBM ou MOV.");
+ if(file.size>MAX_MEDIA_SIZE)throw new Error("Le fichier dépasse la limite de 100 Mo.");
+ if(typeof tus==="undefined")throw new Error("Le système d'envoi n'est pas chargé. Actualise la page.");
+ const {data:{session}}=await db.auth.getSession();
+ if(!session||!currentUser)throw new Error("Tu dois être connecté.");
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const unique=window.crypto?.randomUUID?.()||(Date.now()+"-"+Math.random().toString(36).slice(2));
+ const path=currentUser.id+"/"+unique+"-"+safeName;
+ status("Préparation de l'envoi du fichier...");
+ return new Promise((resolve,reject)=>{
+  const upload=new tus.Upload(file,{
+   endpoint:"https://zlqigoxochwajkauarmi.storage.supabase.co/storage/v1/upload/resumable",
+   retryDelays:[0,3000,5000,10000,20000],
+   headers:{authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},
+   uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,
+   metadata:{bucketName:MEDIA_BUCKET,objectName:path,contentType:file.type,cacheControl:"3600"},
+   onError(error){reject(error);},
+   onProgress(a,b){status("Envoi du fichier : "+Math.round(a/b*100)+" %");},
+   onSuccess(){const {data}=db.storage.from(MEDIA_BUCKET).getPublicUrl(path);resolve(data.publicUrl);}
+  });
+  upload.findPreviousUploads().then(previous=>{
+   if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
+   upload.start();
+  }).catch(reject);
+ });
+}
+
+/* PROFILS PUBLICS */
+async function getProfiles(ids){
+ const unique=[...new Set((ids||[]).filter(Boolean))];
+ if(!unique.length)return {};
+ const {data,error}=await db.from("profiles")
+  .select("id,username,display_name,avatar_url,cover_url,bio,favorite_anime").in("id",unique);
+ if(error){console.error(error);return {};}
+ const result={};
+ (data||[]).forEach(p=>result[p.id]=p);
+ return result;
+}
+async function getFriendRows(userId=currentUser.id){
+ const {data,error}=await db.from("friend_requests")
+  .select("id,sender_id,receiver_id,status,created_at")
+  .eq("status","accepted");
+ if(error)throw error;
+ return (data||[]).filter(r=>r.sender_id===userId||r.receiver_id===userId);
+}
+async function getFriendshipRows(userId){
+ const {data,error}=await db.from("friend_requests")
+  .select("id,sender_id,receiver_id,status,created_at")
+  .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${currentUser.id})`);
+ if(error)throw error;
+ return data||[];
+}
+async function renderMyFriends(){
+ const host=$("myFriendsList");
+ if(!host||!currentUser)return;
+ host.innerHTML='<p class="muted">Chargement...</p>';
+ try{
+  const rows=await getFriendRows();
+  const ids=rows.map(r=>r.sender_id===currentUser.id?r.receiver_id:r.sender_id);
+  const profiles=await getProfiles(ids);
+  host.innerHTML=ids.map(id=>{const p=profiles[id]||{};return `<div class="friend-row" ${profileButton(id)}><img src="${esc(avatar(p.avatar_url))}" alt=""><div class="friend-info"><strong>${esc(memberName(p))}</strong><div class="muted">Ami</div></div></div>`;}).join("")||'<p class="muted">Tu n’as pas encore d’amis. Découvre les membres pour envoyer une demande !</p>';
+ }catch(e){host.innerHTML='<p class="muted">Impossible de charger les amis : '+esc(e.message)+'</p>';}
+}
+async function friendAction(targetId,action,requestId=null){
+ try{
+  if(action==="send"){
+   const existing=await getFriendshipRows(targetId);
+   if(existing.some(r=>r.status==="accepted"))return status("Vous êtes déjà amis.");
+   if(existing.some(r=>r.status==="pending"&&r.sender_id===currentUser.id))return status("Demande déjà envoyée.");
+   if(existing.some(r=>r.status==="pending"&&r.receiver_id===currentUser.id))return status("Cette personne t’a déjà envoyé une demande. Actualise son profil pour l’accepter.");
+   const {error}=await db.from("friend_requests").insert({sender_id:currentUser.id,receiver_id:targetId,status:"pending"});
+   if(error)throw error;
+   status("Demande d’ami envoyée !");
+  }else if(action==="accept"||action==="reject"){
+   const {error}=await db.from("friend_requests").update({status:action==="accept"?"accepted":"rejected",updated_at:new Date().toISOString()}).eq("id",requestId).eq("receiver_id",currentUser.id);
+   if(error)throw error;
+   status(action==="accept"?"Demande acceptée !":"Demande refusée.");
+  }else if(action==="cancel"||action==="remove"){
+   const {error}=await db.from("friend_requests").delete().eq("id",requestId);
+   if(error)throw error;
+   status(action==="cancel"?"Demande annulée.":"Amitié supprimée.");
+  }
+  await openMemberProfile(targetId);
+  await renderMyFriends();
+ }catch(e){status("Action impossible : "+e.message,true);}
+}
+window.friendAction=friendAction;
+async function openMemberProfile(userId){
+ if(!userId)return;
+ $("memberProfileContent").innerHTML="<p>Chargement du profil...</p>";
+ $("profileModal").classList.remove("hidden");
+ const {data,error}=await db.from("profiles").select("*").eq("id",userId).maybeSingle();
+ if(error)return $("memberProfileContent").innerHTML="<p>Impossible de charger ce profil : "+esc(error.message)+"</p>";
+ if(!data)return $("memberProfileContent").innerHTML="<p>Profil introuvable.</p>";
+ const p=data,isMine=p.id===currentUser.id;
+ let friendship=[],friendRows=[],friendProfiles={},friendCount=0,postRows=[];
+ try{
+  if(!isMine)friendship=await getFriendshipRows(userId);
+  friendRows=await getFriendRows(userId);
+  const friendIds=[...new Set(friendRows.map(r=>r.sender_id===userId?r.receiver_id:r.sender_id))];
+  friendCount=friendIds.length;
+  friendProfiles=await getProfiles(friendIds);
+  const {data:posts,error:postError}=await db.from("posts").select("id,content,created_at,image_url,video_url").eq("user_id",userId).order("created_at",{ascending:false}).limit(10);
+  if(!postError)postRows=posts||[];
+ }catch(e){console.warn(e);}
+ let actions='';
+ if(!isMine){
+  const relation=friendship.find(r=>r.status==="accepted");
+  const pendingIn=friendship.find(r=>r.status==="pending"&&r.sender_id===userId);
+  const pendingOut=friendship.find(r=>r.status==="pending"&&r.sender_id===currentUser.id);
+  if(relation)actions=`<button class="secondary" onclick="friendAction('${esc(userId)}','remove','${esc(relation.id)}')">Retirer des amis</button>`;
+  else if(pendingIn)actions=`<button onclick="friendAction('${esc(userId)}','accept','${esc(pendingIn.id)}')">Accepter</button><button class="secondary" onclick="friendAction('${esc(userId)}','reject','${esc(pendingIn.id)}')">Refuser</button>`;
+  else if(pendingOut)actions=`<button class="secondary" onclick="friendAction('${esc(userId)}','cancel','${esc(pendingOut.id)}')">Annuler la demande</button>`;
+  else actions=`<button onclick="friendAction('${esc(userId)}','send')">＋ Ajouter en ami</button>`;
+ }
+ const postsHtml=postRows.map(post=>`<div class="profile-post"><div class="meta">${esc(new Date(post.created_at).toLocaleString("fr-FR"))}</div>${esc(post.content||"")}${post.image_url?`<img src="${esc(post.image_url)}" alt="Publication" style="max-width:100%;border-radius:10px;margin-top:8px">`:""}${post.video_url?`<video controls src="${esc(post.video_url)}" style="max-width:100%;border-radius:10px;margin-top:8px"></video>`:""}</div>`).join("")||'<p class="muted">Aucune publication pour le moment.</p>';
+ const favoriteList=(p.favorite_anime||"").split(",").map(x=>x.trim()).filter(Boolean);
+ const favoritesHtml=favoriteList.length?favoriteList.map(name=>`<span class="pill" style="margin:3px">${esc(name)}</span>`).join(" "):'<p class="muted">Aucun anime renseigné.</p>';
+ const friendsHtml=Object.keys(friendProfiles).map(id=>{const f=friendProfiles[id]||{};return `<div class="friend-row" ${profileButton(id)}><img src="${esc(avatar(f.avatar_url))}" alt=""><div class="friend-info"><strong>${esc(memberName(f))}</strong><div class="muted">Ami</div></div></div>`;}).join("")||'<p class="muted">Aucun ami affiché pour le moment.</p>';
+ $("memberProfileContent").innerHTML=`
+  <img class="profile-cover" src="${esc(p.cover_url||'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=80')}" alt="Couverture">
+  <div class="profile-hero"><img src="${esc(avatar(p.avatar_url))}" alt="Photo de profil"><div><h2>${esc(memberName(p))}</h2><div class="meta">@${esc(p.username||"sans_pseudo")}</div><span class="pill">${isMine?"Mon profil":"Membre de MK Anime World"}</span></div></div>
+  <div class="profile-stats"><div class="profile-stat"><strong>${friendCount}</strong><span class="muted">Amis</span></div><div class="profile-stat"><strong>${postRows.length}</strong><span class="muted">Publications récentes</span></div></div>
+  <div class="friend-actions">${actions}</div><hr><h3>Présentation</h3><p>${esc(p.bio||"Ce membre n'a pas encore ajouté de présentation.")}</p><h3>Animes préférés</h3><div>${favoritesHtml}</div><hr><h3>Publications</h3>${postsHtml}<hr><h3>Amis</h3>${friendsHtml}`;
+}
+window.closeMemberProfile=()=> $("profileModal").classList.add("hidden");
+
+/* NAVIGATION */
+function showTab(name){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+ $(name+"Tab").classList.remove("hidden");
+ if(name!=="groups")closeGroupRealtime();
+}
+document.querySelectorAll("[data-tab]").forEach(b=>{
+ b.addEventListener("click",()=>{
+  showTab(b.dataset.tab);
+  if(b.dataset.tab==="feed")loadFeed();
+  if(b.dataset.tab==="profile"){loadProfile();renderMyFriends();}
+  if(b.dataset.tab==="members")loadMembers();
+  if(b.dataset.tab==="groups")loadGroups();
+  if(b.dataset.tab==="messages"){loadMembers();loadMessages();startMessageRealtime();}
+  if(b.dataset.tab==="notifications")loadNotifications();
+ });
+});
+
+async function refreshSession(){
+ const {data:{session}}=await db.auth.getSession();
+ currentUser=session?.user||null;
+ $("authPanel").classList.toggle("hidden",!!currentUser);
+ $("app").classList.toggle("hidden",!currentUser);
+ $("accountIdentity").classList.toggle("hidden",!currentUser);
+ if(currentUser){
+  await ensureProfile();
+  await loadMyIdentity();
+  await loadFeed();
+  startNotificationRealtime();
+  startMessageRealtime();
+  await updateNotificationBadge();
+ }else{
+  closeNotificationRealtime();
+  closeMessageRealtime();
+  activeConversationUserId=null;
+  currentProfile=null;
+  $("accountPseudo").textContent="Membre";
+  $("accountAvatar").src=DEFAULT_AVATAR;
+ }
+}
+async function ensureProfile(){
+ const {data,error}=await db.from("profiles").select("id").eq("id",currentUser.id).maybeSingle();
+ if(error){status("Connexion OK, mais lecture du profil impossible : "+error.message,true);return;}
+ if(!data){
+  const {error:e}=await db.from("profiles").insert({
+   id:currentUser.id,display_name:currentUser.email?.split("@")[0]||"Membre"
+  });
+  if(e)status("Compte connecté. Profil à compléter : "+e.message,true);
+ }
+}
+async function loadMyIdentity(){
+ const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(error)return;
+ currentProfile=data;
+ $("accountPseudo").textContent=memberName(data);
+ $("accountAvatar").src=avatar(data.avatar_url);
+}
+
+$("signupBtn").onclick=async()=>{
+ const email=$("signupEmail").value.trim(),password=$("signupPassword").value;
+ if(!email||password.length<6)return status("Entre un e-mail et un mot de passe d'au moins 6 caractères.",true);
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error)return status(error.message,true);
+ status(data.session?"Compte créé et connecté.":"Compte créé. Vérifie ta boîte e-mail si Supabase demande une confirmation.");
+ await refreshSession();
+};
+$("loginBtn").onclick=async()=>{
+ const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+ if(error)return status(error.message,true);
+ status("Connexion réussie.");
+ await refreshSession();
+};
+$("logoutBtn").onclick=async()=>{
+ closeGroupRealtime();
+ closeNotificationRealtime();
+ const {error}=await db.auth.signOut();
+ if(error)status(error.message,true);
+ else{status("Déconnexion effectuée.");await refreshSession();}
+};
+
+/* MON PROFIL */
+async function loadProfile(){
+ const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(error)return status("Impossible de charger le profil : "+error.message,true);
+ if(!data)return;
+ $("profileUsername").value=data.username||"";
+ $("profileDisplay").value=data.display_name||"";
+ $("profileAvatar").value=data.avatar_url||"";
+ $("profileBio").value=data.bio||"";
+ $("profileFavorite").value=data.favorite_anime||"";
+ $("profileCover").value=data.cover_url||"";
+ const coverPreview=$("profileCoverPreview");
+ if(data.cover_url){coverPreview.src=data.cover_url;coverPreview.classList.remove("hidden");}
+ else{coverPreview.removeAttribute("src");coverPreview.classList.add("hidden");}
+ const preview=$("profileAvatarPreview");
+ if(data.avatar_url){preview.src=data.avatar_url;preview.classList.remove("hidden");}
+ else{preview.removeAttribute("src");preview.classList.add("hidden");}
+}
+$("profileAvatarFile").onchange=()=>{
+ const file=$("profileAvatarFile").files[0],preview=$("profileAvatarPreview");
+ if(!file)return;
+ if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
+  status("Format non accepté. Choisis JPG, PNG, WEBP ou GIF.",true);
+  $("profileAvatarFile").value="";
+  return;
+ }
+ if(file.size>MAX_MEDIA_SIZE){
+  status("La photo dépasse la limite de 100 Mo.",true);
+  $("profileAvatarFile").value="";
+  return;
+ }
+ if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+ const objectUrl=URL.createObjectURL(file);
+ preview.dataset.objectUrl=objectUrl;
+ preview.src=objectUrl;
+ preview.classList.remove("hidden");
+};
+$("profileCoverFile").onchange=()=>{
+ const file=$("profileCoverFile").files[0],preview=$("profileCoverPreview");
+ if(!file)return;
+ if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){status("Format de couverture non accepté.",true);$("profileCoverFile").value="";return;}
+ if(file.size>MAX_MEDIA_SIZE){status("La couverture dépasse la limite de 100 Mo.",true);$("profileCoverFile").value="";return;}
+ if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+ const objectUrl=URL.createObjectURL(file);preview.dataset.objectUrl=objectUrl;preview.src=objectUrl;preview.classList.remove("hidden");
+};
+
+$("saveProfileBtn").onclick=async()=>{
+ const saveButton=$("saveProfileBtn");
+ if(!currentUser)return status("Reconnecte-toi pour enregistrer ton profil.",true);
+ saveButton.disabled=true;
+ try{
+  // Première étape : enregistrer les informations textuelles immédiatement.
+  // Ainsi, un échec d'envoi de photo ne bloque plus l'enregistrement du profil.
+  let avatarUrl=$("profileAvatar").value.trim()||currentProfile?.avatar_url||null;
+  let coverUrl=$("profileCover").value.trim()||currentProfile?.cover_url||null;
+  const values={
+   id:currentUser.id,
+   username:$("profileUsername").value.trim()||null,
+   display_name:$("profileDisplay").value.trim(),
+   avatar_url:avatarUrl,
+   cover_url:coverUrl,
+   bio:$("profileBio").value.trim(),
+   favorite_anime:$("profileFavorite").value.trim()
+  };
+  const {error:profileError}=await db.from("profiles").upsert(values,{onConflict:"id"});
+  if(profileError)throw profileError;
+  currentProfile={...(currentProfile||{}),...values};
+  status("Informations du profil enregistrées. Envoi des photos...");
+
+  // Deuxième étape : envoyer chaque image avec l'API standard Supabase.
+  // Après chaque réussite, son URL est immédiatement sauvegardée dans le profil.
+  const imageFile=$("profileAvatarFile").files[0];
+  if(imageFile){
+   avatarUrl=await uploadProfileImageFile(imageFile,"avatar");
+   const {error}=await db.from("profiles").update({avatar_url:avatarUrl}).eq("id",currentUser.id);
+   if(error)throw error;
+   $("profileAvatar").value=avatarUrl;
+   $("profileAvatarFile").value="";
+  }
+
+  const coverFile=$("profileCoverFile").files[0];
+  if(coverFile){
+   coverUrl=await uploadProfileImageFile(coverFile,"cover");
+   const {error}=await db.from("profiles").update({cover_url:coverUrl}).eq("id",currentUser.id);
+   if(error)throw error;
+   $("profileCover").value=coverUrl;
+   $("profileCoverFile").value="";
+  }
+
+  status("Profil enregistré avec succès !");
+  await loadProfile();
+  await loadMyIdentity();
+  await renderMyFriends();
+ }catch(error){
+  status("Profil enregistré, mais une photo n'a pas pu être envoyée : "+(error?.message||"erreur inconnue")+". Vérifie que l'image fait moins de 6 Mo et que le stockage Supabase autorise l'envoi.",true);
+  // Recharge les informations déjà enregistrées, sans effacer les champs de texte.
+  await loadMyIdentity();
+ }finally{
+  saveButton.disabled=false;
+ }
+};
+
+/* NOTIFICATIONS */
+async function createNotification(userId,type,title,message,relatedPostId=null){
+ if(!currentUser||!userId||userId===currentUser.id)return;
+ const row={
+  user_id:userId,
+  actor_id:currentUser.id,
+  type,
+  title,
+  message,
+  related_post_id:relatedPostId||null,
+  is_read:false
+ };
+ const {error}=await db.from("notifications").insert(row);
+ if(error)console.error("Notification non enregistrée :",error.message);
+}
+
+async function updateNotificationBadge(){
+ if(!currentUser)return;
+ const {count,error}=await db.from("notifications")
+  .select("id",{count:"exact",head:true})
+  .eq("user_id",currentUser.id)
+  .eq("is_read",false);
+ if(error){
+  console.error("Compteur des notifications :",error.message);
+  return;
+ }
+ const badge=$("notificationBadge");
+ if(!badge)return;
+ badge.textContent=String(count||0);
+ badge.classList.toggle("hidden",!count);
+}
+
+async function loadNotifications(){
+ if(!currentUser)return;
+ const {data,error}=await db.from("notifications")
+  .select("id,user_id,actor_id,type,title,message,related_post_id,is_read,created_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(100);
+ if(error)return status("Notifications indisponibles : "+error.message,true);
+
+ const actorProfiles=await getProfiles((data||[]).map(n=>n.actor_id));
+ $("notificationsList").innerHTML=(data||[]).map(n=>{
+  const actor=actorProfiles[n.actor_id]||{};
+  return `<article class="notification-item ${n.is_read?"":"unread"}">
+   <strong>${esc(n.title||"Notification")}</strong>
+   <div>${esc(n.message||"")}</div>
+   <div class="meta">De : ${esc(memberName(actor))}</div>
+   <div class="notification-date">${n.created_at?new Date(n.created_at).toLocaleString("fr-FR"):""}</div>
+   ${!n.is_read?`<button class="secondary" onclick="markNotificationRead('${esc(n.id)}')">Marquer comme lu</button>`:""}
+  </article>`;
+ }).join("")||"<p class='muted'>Aucune notification pour le moment.</p>";
+ await updateNotificationBadge();
+}
+
+window.markNotificationRead=async function(id){
+ const {error}=await db.from("notifications")
+  .update({is_read:true})
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+ if(error)return status("Impossible de marquer la notification comme lue : "+error.message,true);
+ await loadNotifications();
+};
+
+$("markAllNotificationsReadBtn").onclick=async()=>{
+ const {error}=await db.from("notifications")
+  .update({is_read:true})
+  .eq("user_id",currentUser.id)
+  .eq("is_read",false);
+ if(error)return status("Impossible de mettre les notifications à jour : "+error.message,true);
+ await loadNotifications();
+ status("Toutes les notifications sont marquées comme lues.");
+};
+
+function startNotificationRealtime(){
+ if(!currentUser)return;
+ closeNotificationRealtime();
+ notificationRealtimeChannel=db.channel("mk-notifications-"+currentUser.id)
+  .on("postgres_changes",{
+   event:"INSERT",schema:"public",table:"notifications",
+   filter:"user_id=eq."+currentUser.id
+  },()=>{
+   updateNotificationBadge();
+   if(!$("notificationsTab").classList.contains("hidden"))loadNotifications();
+  })
+  .subscribe(state=>{
+   if(state==="CHANNEL_ERROR")console.warn("Notifications temps réel indisponibles.");
+  });
+}
+
+function closeNotificationRealtime(){
+ if(notificationRealtimeChannel){
+  db.removeChannel(notificationRealtimeChannel);
+  notificationRealtimeChannel=null;
+ }
+}
+
+/* REACTIONS SUR PUBLICATIONS ET COMMENTAIRES */
+const REACTIONS=["👍","❤️","😂","😮","👊","🤝"];
+
+async function loadReactionBox(type,id){
+ const box=$("reactions-"+type+"-"+id);
+ if(!box||!currentUser)return;
+ const {data,error}=await db.from("post_reactions")
+  .select("user_id,reaction")
+  .eq("target_type",type)
+  .eq("target_id",String(id));
+ if(error){
+  console.error("Chargement des réactions :",error.message);
+  box.innerHTML=`<span class="muted">Erreur : ${esc(error.message)}</span>`;
+  return;
+ }
+ const rows=data||[];
+ const mine=rows.find(r=>r.user_id===currentUser.id);
+ box.innerHTML=`<div class="reaction-zone">
+  <span class="reaction-title">Réagir :</span>
+  ${REACTIONS.map(emoji=>{
+   const count=rows.filter(r=>r.reaction===emoji).length;
+   const active=mine?.reaction===emoji;
+   return `<button type="button" class="reaction-btn ${active?"active":""}"
+    aria-label="Réagir ${emoji}"
+    aria-pressed="${active?"true":"false"}"
+    onclick="setReaction('${type}','${String(id)}','${emoji}')">${emoji}<span>${count}</span></button>`;
+  }).join("")}
+ </div>`;
+}
+
+window.setReaction=async function(type,id,emoji){
+ if(!currentUser)return status("Connecte-toi pour réagir.",true);
+ if(!["post","comment","group_post","group_comment"].includes(type)||!REACTIONS.includes(emoji))return;
+ const {data:existing,error:readError}=await db.from("post_reactions")
+  .select("id,reaction")
+  .eq("target_type",type)
+  .eq("target_id",String(id))
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+ if(readError)return status("Impossible de vérifier ta réaction : "+readError.message,true);
+ let result;
+ if(existing&&existing.reaction===emoji){
+  result=await db.from("post_reactions").delete()
+   .eq("id",existing.id).eq("user_id",currentUser.id);
+ }else{
+  result=await db.from("post_reactions").upsert({
+   target_type:type,target_id:String(id),user_id:currentUser.id,reaction:emoji
+  },{onConflict:"target_type,target_id,user_id"});
+ }
+ if(result.error)return status("Réaction non enregistrée : "+result.error.message,true);
+ if(!existing||existing.reaction!==emoji){
+  const targets={
+   post:{table:"posts",label:"ta publication"},
+   comment:{table:"comments",label:"ton commentaire"},
+   group_post:{table:"group_posts",label:"ta publication de groupe"},
+   group_comment:{table:"group_post_comments",label:"ton commentaire de groupe"}
+  };
+  const target=targets[type];
+  if(target){
+   const {data:owner}=await db.from(target.table).select("user_id").eq("id",id).maybeSingle();
+   if(owner?.user_id)await createNotification(owner.user_id,"reaction","Nouvelle réaction","Quelqu'un a réagi à "+target.label+".",type==="post"||type==="group_post"?id:null);
+  }
+ }
+ await loadReactionBox(type,id);
+};
+
+/* FIL D'ACTUALITÉ */
+async function loadFeed(){
+ const {data,error}=await db.from("posts")
+  .select("id,user_id,content,image_url,video_url,created_at")
+  .order("created_at",{ascending:false}).limit(50);
+ if(error)return status("Chargement du fil impossible : "+error.message,true);
+
+ const profiles=await getProfiles((data||[]).map(p=>p.user_id));
+
+ $("feedList").innerHTML=(data||[]).map(p=>{
+  const user=profiles[p.user_id]||{};
+  const postId=String(p.id);
+
+  return `<article class="post">
+   <div class="author-line" ${profileButton(p.user_id)}>
+    <img src="${esc(avatar(user.avatar_url))}" alt="Photo de profil">
+    <div>
+     <div class="author-name">${esc(memberName(user))}</div>
+     <div class="author-date">${p.created_at?new Date(p.created_at).toLocaleString("fr-FR"):""}</div>
+    </div>
+   </div>
+   <div>${esc(p.content||"")}</div>
+   ${p.image_url?`<img src="${esc(p.image_url)}" alt="Image publiée" loading="lazy">`:""}
+   ${p.video_url?`<video controls playsinline src="${esc(p.video_url)}"></video>`:""}
+   <div id="reactions-post-${esc(postId)}"></div>
+   <div>
+    <button class="secondary" onclick="loadComments('${esc(postId)}')">Commentaires</button>
+    ${p.user_id===currentUser.id?`<button class="danger" onclick="deletePost('${esc(postId)}')">Supprimer</button>`:""}
+   </div>
+   <div id="comments-${esc(postId)}"></div>
+   <div class="row">
+    <input id="comment-input-${esc(postId)}" placeholder="Écrire un commentaire">
+    <button onclick="addComment('${esc(postId)}')">Envoyer</button>
+   </div>
+  </article>`;
+ }).join("")||"<p class='muted'>Aucune publication pour le moment. Lance la conversation !</p>";
+ await Promise.all((data||[]).map(p=>loadReactionBox("post",p.id)));
+}
+
+$("publishBtn").onclick=async()=>{
+ try{
+  const content=$("postContent").value.trim();
+  const imageFile=$("postImageFile").files[0];
+  const videoFile=$("postVideoFile").files[0];
+  if(!content&&!imageFile&&!videoFile)return status("Ajoute un texte, une photo ou une vidéo.",true);
+  if(imageFile&&videoFile)return status("Choisis une photo OU une vidéo par publication.",true);
+  let image_url=null,video_url=null;
+  if(imageFile)image_url=await uploadMediaFile(imageFile);
+  if(videoFile)video_url=await uploadMediaFile(videoFile);
+  status("Enregistrement de la publication...");
+  const {error}=await db.from("posts").insert({user_id:currentUser.id,content,image_url,video_url});
+  if(error)throw error;
+  $("postContent").value="";
+  $("postImageFile").value="";
+  $("postVideoFile").value="";
+  status("Publication ajoutée !");
+  await loadFeed();
+ }catch(error){status("Publication impossible : "+error.message,true);}
+};
+
+window.deletePost=async id=>{
+ if(!confirm("Supprimer cette publication ?"))return;
+ const {error}=await db.from("posts").delete().eq("id",String(id)).eq("user_id",currentUser.id);
+ if(error)status(error.message,true);
+ else{status("Publication supprimée.");await loadFeed();}
+};
+
+/* COMMENTAIRES DU FIL : IDENTIFIANT CONSERVÉ */
+window.loadComments=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+
+ const {data,error}=await db.from("comments")
+  .select("id,user_id,content,created_at")
+  .eq("post_id",postId)
+  .order("created_at");
+
+ if(error)return status("Commentaires indisponibles : "+error.message,true);
+
+ const profiles=await getProfiles((data||[]).map(c=>c.user_id));
+ const container=$("comments-"+postId);
+ if(!container)return;
+
+ container.innerHTML=(data||[]).map(c=>{
+  const p=profiles[c.user_id]||{};
+  return `<div class="item">
+   <div id="reactions-comment-${esc(c.id)}"></div>
+   <div class="comment-author" ${profileButton(c.user_id)}>
+    <img src="${esc(avatar(p.avatar_url))}" alt="">
+    <strong>${esc(memberName(p))}</strong>
+   </div>
+   <div>${esc(c.content)}</div>
+  </div>`;
+ }).join("")||"<p class='muted'>Pas encore de commentaire.</p>";
+ await Promise.all((data||[]).map(c=>loadReactionBox("comment",c.id)));
+};
+
+window.addComment=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+
+ const input=$("comment-input-"+postId);
+ if(!input)return status("Champ de commentaire introuvable.",true);
+
+ const content=input.value.trim();
+ if(!content)return status("Écris un commentaire.",true);
+
+ const {error}=await db.from("comments").insert({
+  post_id:postId,
+  user_id:currentUser.id,
+  content:content
+ });
+
+ if(error)return status("Commentaire non envoyé : "+error.message,true);
+
+ const {data:postOwner}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();
+ if(postOwner?.user_id)await createNotification(postOwner.user_id,"comment","Nouveau commentaire","Quelqu'un a commenté ta publication.",postId);
+
+ input.value="";
+ status("Commentaire envoyé !");
+ await loadComments(postId);
+};
+
+/* MEMBRES ET PROFILS VISIBLES */
+async function loadMembers(){
+ const {data,error}=await db.from("profiles")
+  .select("id,username,display_name,avatar_url,bio,favorite_anime")
+  .order("display_name").limit(100);
+
+ if(error)return status("Liste des membres indisponible : "+error.message,true);
+
+ memberCache=data||[];
+ renderMembers(memberCache);
+
+ $("messageRecipient").innerHTML='<option value="">Choisir un membre</option>'+
+  memberCache.filter(m=>m.id!==currentUser.id)
+   .map(m=>`<option value="${esc(m.id)}">${esc(memberName(m))}</option>`).join("");
+}
+function renderMembers(list){
+ $("membersList").innerHTML=list.map(m=>`
+  <div class="item member-card" ${profileButton(m.id)}>
+   <img src="${esc(avatar(m.avatar_url))}" alt="Photo de profil">
+   <div class="member-info">
+    <strong>${esc(memberName(m))}</strong>
+    <div class="meta">@${esc(m.username||"sans_pseudo")}</div>
+    <div>${esc(m.bio||"Aucune présentation pour le moment.")}</div>
+    ${m.favorite_anime?`<span class="pill">Anime préféré : ${esc(m.favorite_anime)}</span>`:""}
+    <div class="muted">Toucher pour voir le profil</div>
+   </div>
+  </div>`).join("")||"<p class='muted'>Aucun membre trouvé.</p>";
+}
+$("searchMembersBtn").onclick=()=>{
+ const q=$("memberSearch").value.toLowerCase().trim();
+ renderMembers(memberCache.filter(m=>
+  (m.display_name||"").toLowerCase().includes(q)||
+  (m.username||"").toLowerCase().includes(q)
+ ));
+};
+
+/* GROUPES */
+async function loadGroups(){
+ $("groupRoom").classList.add("hidden");
+ $("groupsList").classList.remove("hidden");
+
+ const {data,error}=await db.from("groups").select("*")
+  .order("created_at",{ascending:false}).limit(50);
+
+ if(error)return status("Groupes indisponibles : "+error.message,true);
+
+ const {data:members}=await db.from("group_members")
+  .select("group_id").eq("user_id",currentUser.id);
+
+ const joined=new Set((members||[]).map(m=>String(m.group_id)));
+
+ $("groupsList").innerHTML=(data||[]).map(g=>`
+  <div class="item">
+   <strong>${esc(g.name)}</strong>
+   <p>${esc(g.description||"")}</p>
+   ${joined.has(String(g.id))?
+    `<button onclick="openGroup('${esc(g.id)}')">Ouvrir le groupe</button>`:
+    `<button onclick="joinGroup('${esc(g.id)}')">Rejoindre</button>`}
+  </div>`).join("")||"<p class='muted'>Aucun groupe pour le moment.</p>";
+}
+
+$("createGroupBtn").onclick=async()=>{
+ const name=$("groupName").value.trim();
+ const description=$("groupDescription").value.trim();
+ if(!name)return status("Donne un nom au groupe.",true);
+
+ const {data,error}=await db.from("groups")
+  .insert({name,description,created_by:currentUser.id})
+  .select("id").single();
+
+ if(error)return status("Création impossible : "+error.message,true);
+
+ const joined=await db.from("group_members")
+  .insert({group_id:data.id,user_id:currentUser.id});
+
+ if(joined.error)return status("Groupe créé, mais inscription au groupe impossible : "+joined.error.message,true);
+
+ $("groupName").value="";
+ $("groupDescription").value="";
+ status("Groupe créé.");
+ loadGroups();
+};
+
+window.joinGroup=async groupId=>{
+ const {error}=await db.from("group_members")
+  .upsert({group_id:groupId,user_id:currentUser.id},{onConflict:"group_id,user_id"});
+
+ if(error)return status("Impossible de rejoindre : "+error.message,true);
+ status("Tu as rejoint le groupe !");
+ await openGroup(groupId);
+};
+
+$("backToGroupsBtn").onclick=()=>{
+ closeGroupRealtime();
+ $("groupRoom").classList.add("hidden");
+ $("groupsList").classList.remove("hidden");
+ loadGroups();
+};
+
+async function openGroup(groupId){
+ closeGroupRealtime();
+
+ const {data:membership,error:memberError}=await db.from("group_members")
+  .select("group_id").eq("group_id",groupId)
+  .eq("user_id",currentUser.id).maybeSingle();
+
+ if(memberError)return status("Vérification de l'adhésion impossible : "+memberError.message,true);
+ if(!membership)return status("Tu dois rejoindre ce groupe avant de l'ouvrir.",true);
+
+ const {data:group,error}=await db.from("groups").select("*").eq("id",groupId).single();
+ if(error)return status("Impossible d'ouvrir le groupe : "+error.message,true);
+
+ activeGroup=group;
+ $("groupsList").classList.add("hidden");
+ $("groupRoom").classList.remove("hidden");
+ $("groupRoomTitle").textContent=group.name;
+ $("groupRoomDescription").textContent=group.description||"Bienvenue dans ce groupe !";
+
+ await loadGroupMembers();
+ await loadGroupChat();
+ await loadGroupPosts();
+ startGroupRealtime(groupId);
+}
+window.openGroup=openGroup;
+
+async function loadGroupMembers(){
+ if(!activeGroup)return;
+
+ const {data,error}=await db.from("group_members")
+  .select("user_id").eq("group_id",activeGroup.id);
+
+ if(error)return status("Liste des membres du groupe indisponible : "+error.message,true);
+
+ const profiles=await getProfiles((data||[]).map(m=>m.user_id));
+
+ $("groupMembersList").innerHTML=Object.values(profiles).map(p=>
+  `<span class="group-member" ${profileButton(p.id)}>
+   <img src="${esc(avatar(p.avatar_url))}" alt="">
+   ${esc(memberName(p))}
+  </span>`
+ ).join("")||"<p class='muted'>Aucun membre pour le moment.</p>";
+}
+
+async function loadGroupChat(){
+ if(!activeGroup)return;
+
+ const {data,error}=await db.from("group_messages")
+  .select("id,group_id,user_id,content,created_at")
+  .eq("group_id",activeGroup.id)
+  .order("created_at",{ascending:true}).limit(100);
+
+ if(error)return status("Discussion indisponible : "+error.message,true);
+
+ const profiles=await getProfiles((data||[]).map(m=>m.user_id));
+
+ $("groupChatList").innerHTML=(data||[]).map(m=>{
+  const p=profiles[m.user_id]||{};
+  return `<div class="chat-message ${m.user_id===currentUser.id?"mine":""}">
+   <div class="author-line" ${profileButton(m.user_id)}>
+    <img src="${esc(avatar(p.avatar_url))}" alt="">
+    <div>
+     <div class="author-name">${esc(memberName(p))}</div>
+     <div class="author-date">${m.created_at?new Date(m.created_at).toLocaleString("fr-FR"):""}</div>
+    </div>
+   </div>
+   <div>${esc(m.content||"")}</div>
+  </div>`;
+ }).join("")||"<p class='muted'>Pas encore de message. Commence la discussion !</p>";
+
+ $("groupChatList").scrollTop=$("groupChatList").scrollHeight;
+}
+
+$("sendGroupMessageBtn").onclick=async()=>{
+ if(!activeGroup)return;
+
+ const content=$("groupMessageInput").value.trim();
+ if(!content)return status("Écris un message avant d'envoyer.",true);
+
+ const {error}=await db.from("group_messages")
+  .insert({group_id:activeGroup.id,user_id:currentUser.id,content});
+
+ if(error)return status("Message non envoyé : "+error.message,true);
+
+ $("groupMessageInput").value="";
+ await loadGroupChat();
+};
+
+/* PUBLICATIONS DE GROUPE */
+async function loadGroupPosts(){
+ if(!activeGroup)return;
+
+ const {data,error}=await db.from("group_posts")
+  .select("id,group_id,user_id,content,image_url,video_url,created_at")
+  .eq("group_id",activeGroup.id)
+  .order("created_at",{ascending:false}).limit(50);
+
+ if(error)return status("Publications du groupe indisponibles : "+error.message,true);
+
+ const profiles=await getProfiles((data||[]).map(p=>p.user_id));
+
+ $("groupPostsList").innerHTML=(data||[]).map(p=>{
+  const user=profiles[p.user_id]||{};
+  const postId=String(p.id);
+
+  return `<article class="post">
+   <div class="author-line" ${profileButton(p.user_id)}>
+    <img src="${esc(avatar(user.avatar_url))}" alt="">
+    <div>
+     <div class="author-name">${esc(memberName(user))}</div>
+     <div class="author-date">${p.created_at?new Date(p.created_at).toLocaleString("fr-FR"):""}</div>
+    </div>
+   </div>
+   <div>${esc(p.content||"")}</div>
+   ${p.image_url?`<img src="${esc(p.image_url)}" alt="Image du groupe" loading="lazy">`:""}
+   ${p.video_url?`<video controls playsinline src="${esc(p.video_url)}"></video>`:""}
+   <div id="reactions-group_post-${esc(postId)}"></div>
+   <button class="secondary" onclick="loadGroupPostComments('${esc(postId)}')">Voir les commentaires</button>
+   ${p.user_id===currentUser.id?`<button class="danger" onclick="deleteGroupPost('${esc(postId)}')">Supprimer</button>`:""}
+   <div id="group-comments-${esc(postId)}"></div>
+   <div class="row">
+    <input id="group-comment-input-${esc(postId)}" placeholder="Écrire un commentaire">
+    <button onclick="addGroupPostComment('${esc(postId)}')">Envoyer</button>
+   </div>
+  </article>`;
+ }).join("")||"<p class='muted'>Aucune publication dans ce groupe pour le moment.</p>";
+ await Promise.all((data||[]).map(p=>loadReactionBox("group_post",p.id)));
+}
+
+$("publishGroupPostBtn").onclick=async()=>{
+ try{
+  if(!activeGroup)return;
+
+  const content=$("groupPostContent").value.trim();
+  const imageFile=$("groupPostImageFile").files[0];
+  const videoFile=$("groupPostVideoFile").files[0];
+
+  if(!content&&!imageFile&&!videoFile)return status("Ajoute un texte, une photo ou une vidéo.",true);
+  if(imageFile&&videoFile)return status("Choisis une photo OU une vidéo par publication.",true);
+
+  let image_url=null,video_url=null;
+  if(imageFile)image_url=await uploadMediaFile(imageFile);
+  if(videoFile)video_url=await uploadMediaFile(videoFile);
+
+  status("Enregistrement de la publication...");
+
+  const {error}=await db.from("group_posts").insert({
+   group_id:activeGroup.id,
+   user_id:currentUser.id,
+   content,image_url,video_url
+  });
+
+  if(error)throw error;
+
+  $("groupPostContent").value="";
+  $("groupPostImageFile").value="";
+  $("groupPostVideoFile").value="";
+  status("Publication ajoutée au groupe !");
+  await loadGroupPosts();
+
+ }catch(error){status("Publication non envoyée : "+error.message,true);}
+};
+
+/* COMMENTAIRES DES PUBLICATIONS DE GROUPE */
+window.loadGroupPostComments=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+
+ const {data,error}=await db.from("group_post_comments")
+  .select("id,post_id,user_id,content,created_at")
+  .eq("post_id",postId)
+  .order("created_at",{ascending:true});
+
+ if(error)return status("Commentaires indisponibles : "+error.message,true);
+
+ const profiles=await getProfiles((data||[]).map(c=>c.user_id));
+ const container=$("group-comments-"+postId);
+ if(!container)return;
+
+ container.innerHTML=(data||[]).map(c=>{
+  const p=profiles[c.user_id]||{};
+  return `<div class="item">
+   <div id="reactions-group_comment-${esc(c.id)}"></div>
+   <div class="comment-author" ${profileButton(c.user_id)}>
+    <img src="${esc(avatar(p.avatar_url))}" alt="">
+    <strong>${esc(memberName(p))}</strong>
+   </div>
+   <div>${esc(c.content)}</div>
+  </div>`;
+ }).join("")||"<p class='muted'>Pas encore de commentaire.</p>";
+ await Promise.all((data||[]).map(c=>loadReactionBox("group_comment",c.id)));
+};
+
+window.addGroupPostComment=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+
+ const input=$("group-comment-input-"+postId);
+ if(!input)return status("Champ de commentaire introuvable.",true);
+
+ const content=input.value.trim();
+ if(!content)return status("Écris un commentaire.",true);
+
+ const {error}=await db.from("group_post_comments").insert({
+  post_id:postId,
+  user_id:currentUser.id,
+  content:content
+ });
+
+ if(error)return status("Commentaire non envoyé : "+error.message,true);
+
+ const {data:postOwner}=await db.from("group_posts").select("user_id").eq("id",postId).maybeSingle();
+ if(postOwner?.user_id)await createNotification(postOwner.user_id,"comment","Nouveau commentaire","Quelqu'un a commenté ta publication dans un groupe.",postId);
+
+ input.value="";
+ status("Commentaire envoyé !");
+ await loadGroupPostComments(postId);
+};
+
+window.deleteGroupPost=async function(postId){
+ postId=String(postId||"");
+ if(!postId)return status("Identifiant de publication manquant.",true);
+ if(!confirm("Supprimer cette publication du groupe ?"))return;
+
+ const {error}=await db.from("group_posts")
+  .delete().eq("id",postId).eq("user_id",currentUser.id);
+
+ if(error)return status("Suppression impossible : "+error.message,true);
+
+ status("Publication supprimée.");
+ await loadGroupPosts();
+};
+
+/* MISE À JOUR EN DIRECT */
+function startGroupRealtime(groupId){
+ if(groupRealtimeChannel){
+  db.removeChannel(groupRealtimeChannel);
+  groupRealtimeChannel=null;
+ }
+
+ groupRealtimeChannel=db.channel("mk-group-"+groupId)
+  .on("postgres_changes",{
+   event:"INSERT",schema:"public",table:"group_messages",
+   filter:"group_id=eq."+groupId
+  },()=>loadGroupChat())
+  .on("postgres_changes",{
+   event:"INSERT",schema:"public",table:"group_posts",
+   filter:"group_id=eq."+groupId
+  },()=>loadGroupPosts())
+  .subscribe(state=>{
+   if(state==="CHANNEL_ERROR"){
+    status("La mise à jour en direct rencontre un problème. Tu peux toujours actualiser la page.",true);
+   }
+  });
+}
+
+function closeGroupRealtime(){
+ if(groupRealtimeChannel){
+  db.removeChannel(groupRealtimeChannel);
+  groupRealtimeChannel=null;
+ }
+ activeGroup=null;
+}
+
+/* MESSAGERIE PRIVÉE : LISTE DES CONVERSATIONS ET DISCUSSION */
+function formatMessageTime(value){
+ if(!value)return "";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "";
+ const now=new Date();
+ return date.toDateString()===now.toDateString()
+  ?date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})
+  :date.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
+}
+
+function startMessageRealtime(){
+ if(!currentUser)return;
+ closeMessageRealtime();
+ messageRealtimeChannel=db.channel("mk-private-messages-"+currentUser.id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},payload=>{
+   const m=payload.new||{};
+   if(m.sender_id!==currentUser.id&&m.receiver_id!==currentUser.id)return;
+   loadMessages();
+   if(activeConversationUserId &&
+      (m.sender_id===activeConversationUserId||m.receiver_id===activeConversationUserId)){
+    loadPrivateConversation(activeConversationUserId);
+   }
+  }).subscribe();
+}
+function closeMessageRealtime(){
+ if(messageRealtimeChannel){db.removeChannel(messageRealtimeChannel);messageRealtimeChannel=null;}
+}
+
+async function loadMessages(){
+ if(!currentUser)return;
+ const {data,error}=await db.from("messages")
+  .select("id,sender_id,receiver_id,content,created_at")
+  .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
+  .order("created_at",{ascending:false}).limit(500);
+ if(error)return status("Messages indisponibles : "+error.message,true);
+ conversationRows=data||[];
+ const ids=[...new Set(conversationRows.flatMap(m=>[m.sender_id,m.receiver_id]))];
+ conversationProfiles=await getProfiles(ids);
+ renderConversationList();
+ if(activeConversationUserId)await loadPrivateConversation(activeConversationUserId,false);
+}
+
+function renderConversationList(){
+ const latestByPerson=new Map();
+ conversationRows.forEach(m=>{
+  const otherId=m.sender_id===currentUser.id?m.receiver_id:m.sender_id;
+  if(otherId&&!latestByPerson.has(otherId))latestByPerson.set(otherId,m);
+ });
+ const search=($("conversationSearch")?.value||"").trim().toLowerCase();
+ const entries=[...latestByPerson.entries()].map(([id,message])=>({id,message,profile:conversationProfiles[id]||{}}))
+  .filter(item=>memberName(item.profile).toLowerCase().includes(search))
+  .sort((a,b)=>new Date(b.message.created_at||0)-new Date(a.message.created_at||0));
+ $("conversationList").innerHTML=entries.map(item=>{
+  const mine=item.message.sender_id===currentUser.id;
+  const preview=(mine?"Vous : ":"")+String(item.message.content||"");
+  return `<button type="button" class="conversation-card ${activeConversationUserId===item.id?"active":""}" onclick="openPrivateConversation('${esc(item.id)}')">
+   <img src="${esc(avatar(item.profile.avatar_url))}" alt="">
+   <span class="conversation-card-info">
+    <span class="conversation-card-line"><span class="conversation-card-name">${esc(memberName(item.profile))}</span><span class="conversation-time">${esc(formatMessageTime(item.message.created_at))}</span></span>
+    <span class="conversation-preview">${esc(preview)}</span>
+   </span>
+  </button>`;
+ }).join("")||`<p class="muted">${search?"Aucune discussion trouvée.":"Aucune discussion pour le moment. Appuie sur « Nouveau » pour écrire à un membre."}</p>`;
+}
+
+window.openPrivateConversation=async function(userId){
+ if(!userId||userId===currentUser.id)return;
+ activeConversationUserId=userId;
+ const profile=conversationProfiles[userId]||(await getProfiles([userId]))[userId]||{};
+ conversationProfiles[userId]=profile;
+ $("conversationName").textContent=memberName(profile);
+ $("conversationAvatar").src=avatar(profile.avatar_url);
+ $("conversationEmpty").classList.add("hidden");
+ $("activeConversation").classList.remove("hidden");
+ $("messengerLayout")?.classList.add("show-conversation");
+ renderConversationList();
+ await loadPrivateConversation(userId);
+};
+
+async function loadPrivateConversation(userId,scroll=true){
+ if(!currentUser||!userId)return;
+ const {data,error}=await db.from("messages")
+  .select("id,sender_id,receiver_id,content,created_at")
+  .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${currentUser.id})`)
+  .order("created_at",{ascending:true}).limit(300);
+ if(error)return status("Impossible d'ouvrir cette discussion : "+error.message,true);
+ const list=$("messagesList");
+ list.innerHTML=(data||[]).map(m=>{
+  const mine=m.sender_id===currentUser.id;
+  return `<div class="private-message ${mine?"mine":""}">
+   <div class="private-bubble">${esc(m.content||"")}<div class="private-message-time">${esc(formatMessageTime(m.created_at))}</div></div>
+  </div>`;
+ }).join("")||"<p class='muted' style='text-align:center'>C'est le début de votre conversation. Envoie le premier message !</p>";
+ if(scroll)list.scrollTop=list.scrollHeight;
+}
+
+$("newMessageBtn").onclick=()=>$("newMessagePanel").classList.toggle("hidden");
+$("startConversationBtn").onclick=()=>{
+ const id=$("messageRecipient").value;
+ if(!id)return status("Choisis un membre.",true);
+ $("newMessagePanel").classList.add("hidden");
+ openPrivateConversation(id);
+};
+$("conversationSearch").addEventListener("input",renderConversationList);
+$("backToConversationsBtn").onclick=()=>$("messengerLayout").classList.remove("show-conversation");
+
+$("messageComposer").onsubmit=async event=>{
+ event.preventDefault();
+ const receiver_id=activeConversationUserId;
+ const content=$("messageContent").value.trim();
+ if(!receiver_id)return status("Ouvre une conversation avant d'envoyer un message.",true);
+ if(!content)return;
+ const sendButton=$("sendMessageBtn");
+ sendButton.disabled=true;
+ const {error}=await db.from("messages").insert({sender_id:currentUser.id,receiver_id,content});
+ sendButton.disabled=false;
+ if(error)return status("Message non envoyé : "+error.message,true);
+ $("messageContent").value="";
+ await createNotification(receiver_id,"message","Nouveau message privé","Tu as reçu un nouveau message privé.");
+ await loadMessages();
+ await loadPrivateConversation(receiver_id);
+};
+
+db.auth.onAuthStateChange(()=>{
+ setTimeout(refreshSession,0);
+});
+
+refreshSession();
+</script>
+</body>
+</html>
